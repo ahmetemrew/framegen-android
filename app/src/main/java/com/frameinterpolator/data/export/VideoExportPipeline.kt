@@ -110,13 +110,33 @@ class VideoExportPipeline(
             onProgress(ProcessingState.Running(0.04f, "Seçilen video kopyalanıyor", null))
             copyInputVideo(metadata, inputFile)
 
+            val trimStartMs = config.trimStartMs.coerceAtLeast(0)
+            val trimEndMs = if (config.trimEndMs > 0) {
+                config.trimEndMs.coerceAtMost(metadata.duration)
+            } else {
+                metadata.duration
+            }
+
+            val workingInputFile = if (trimStartMs > 0 || trimEndMs < metadata.duration) {
+                val trimmedFile = File(workDir, "trimmed_${metadata.name}")
+                onProgress(ProcessingState.Running(0.06f, "Video kırpılıyor", null))
+                trimVideo(inputFile, trimmedFile, trimStartMs, trimEndMs)
+                trimmedFile
+            } else {
+                inputFile
+            }
+
+            val workingMetadata = metadata.copy(
+                duration = trimEndMs - trimStartMs
+            )
+
             onProgress(ProcessingState.Running(0.08f, "AI modeli hazırlanıyor", null))
             if (!rifeProcessor.ensureInitialized()) {
                 throw ExportFailedException("Yapay zeka modeli başlatılamadı.", null)
             }
 
             onProgress(ProcessingState.Running(0.12f, "Kaynak kareler çıkarılıyor", null))
-            extractSourceFrames(inputFile, metadata, config, sourceFramesDir)
+            extractSourceFrames(workingInputFile, workingMetadata, config, sourceFramesDir)
 
             val sourceFrames = sourceFramesDir.listFiles { file ->
                 file.isFile && file.extension.equals("jpg", ignoreCase = true)
@@ -128,16 +148,25 @@ class VideoExportPipeline(
 
             createAiFrames(
                 sourceFrames = sourceFrames,
-                metadata = metadata,
+                metadata = workingMetadata,
                 config = config,
                 outputFramesDir = outputFramesDir,
                 onProgress = onProgress
             )
 
             onProgress(ProcessingState.Running(0.86f, "AI çıktı videosu kodlanıyor", null))
+
+            val finalFramesDir = if (config.reverse) {
+                val reversedDir = File(workDir, "reversed_frames").apply { mkdirs() }
+                reverseFrames(outputFramesDir, reversedDir)
+                reversedDir
+            } else {
+                outputFramesDir
+            }
+
             encodeAiVideo(
-                sourceVideo = inputFile,
-                outputFramesDir = outputFramesDir,
+                sourceVideo = workingInputFile,
+                outputFramesDir = finalFramesDir,
                 tempOutputFile = tempOutputFile,
                 config = config
             )
@@ -156,6 +185,20 @@ class VideoExportPipeline(
             rifeProcessor.destroy()
             workDir.deleteRecursively()
         }
+    }
+
+    private fun trimVideo(input: File, output: File, startMs: Long, endMs: Long) {
+        val command = listOf(
+            "-y",
+            "-ss", (startMs / 1000.0).toString(),
+            "-to", (endMs / 1000.0).toString(),
+            "-i", quote(input.absolutePath),
+            "-c", "copy",
+            quote(output.absolutePath)
+        ).joinToString(" ")
+
+        val session = FFmpegKit.execute(command)
+        validateSession(session, "Video kırpılamadı.")
     }
 
     private fun copyInputVideo(metadata: VideoMetadata, inputFile: File) {
@@ -284,26 +327,79 @@ class VideoExportPipeline(
         config: ProcessingConfig
     ) {
         val inputPattern = File(outputFramesDir, "frame_%08d.jpg").absolutePath
-        val command = listOf(
+        val effectiveFps = config.targetFps * config.speed.coerceAtLeast(0.25f)
+
+        val audioArgs = when {
+            config.mute -> listOf("-an")
+            config.speed != 1f -> {
+                // Speed değişikliği varsa sesi aynı oranda hızlandır/yavaşlat.
+                // atempo 0.5-2.0 aralığında çalışır, zincirleme gerekir.
+                val tempo = 1f / config.speed.coerceAtLeast(0.25f)
+                val chain = buildAtempoChain(tempo)
+                listOf(
+                    "-map", "1:a?",
+                    "-c:a", "aac",
+                    "-b:a", "192k",
+                    "-filter:a", chain
+                )
+            }
+            else -> listOf(
+                "-map", "1:a?",
+                "-c:a", "aac",
+                "-b:a", "192k"
+            )
+        }
+
+        val command = mutableListOf(
             "-y",
-            "-framerate", config.targetFps.toString(),
+            "-framerate", effectiveFps.toString(),
             "-i", quote(inputPattern),
             "-i", quote(sourceVideo.absolutePath),
-            "-map", "0:v:0",
-            "-map", "1:a?",
+            "-map", "0:v:0"
+        )
+        command += audioArgs
+        command += listOf(
             "-c:v", "libx264",
             "-preset", config.quality.preset,
             "-crf", config.quality.crf.toString(),
             "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "192k",
             "-shortest",
             "-movflags", "+faststart",
             quote(tempOutputFile.absolutePath)
-        ).joinToString(" ")
+        )
 
-        val session = FFmpegKit.execute(command)
+        val session = FFmpegKit.execute(command.joinToString(" "))
         validateSession(session, "AI çıktı videosu kodlanamadı.")
+    }
+
+    private fun buildAtempoChain(tempo: Float): String {
+        val clamped = tempo.coerceAtLeast(0.25f).coerceAtMost(100f)
+        if (clamped in 0.5f..2.0f) {
+            return "atempo=$clamped"
+        }
+        val segments = mutableListOf<Float>()
+        var remaining = clamped
+        while (remaining > 2.0f) {
+            segments += 2.0f
+            remaining /= 2.0f
+        }
+        while (remaining < 0.5f) {
+            segments += 0.5f
+            remaining /= 0.5f
+        }
+        segments += remaining
+        return segments.joinToString(",") { "atempo=$it" }
+    }
+
+    private fun reverseFrames(sourceDir: File, targetDir: File) {
+        val frames = sourceDir.listFiles { file ->
+            file.isFile && file.extension.equals("jpg", ignoreCase = true)
+        }?.sortedBy { it.name } ?: return
+
+        frames.asReversed().forEachIndexed { index, file ->
+            val targetName = "frame_${(index + 1).toString().padStart(8, '0')}.jpg"
+            file.copyTo(File(targetDir, targetName), overwrite = true)
+        }
     }
 
     private fun saveBitmap(bitmap: Bitmap, outputFile: File, quality: Int) {

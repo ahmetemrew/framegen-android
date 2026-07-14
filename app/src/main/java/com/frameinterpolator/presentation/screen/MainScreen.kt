@@ -69,6 +69,11 @@ fun MainScreen(
     val quality by viewModel.quality.collectAsState()
     val interpolationMode by viewModel.interpolationMode.collectAsState()
     val selectedPreset by viewModel.selectedPreset.collectAsState()
+    val trimStartMs by viewModel.trimStartMs.collectAsState()
+    val trimEndMs by viewModel.trimEndMs.collectAsState()
+    val speed by viewModel.speed.collectAsState()
+    val reverse by viewModel.reverse.collectAsState()
+    val mute by viewModel.mute.collectAsState()
 
     val singlePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -191,6 +196,11 @@ fun MainScreen(
                         quality = quality,
                         interpolationMode = interpolationMode,
                         selectedPreset = selectedPreset,
+                        trimStartMs = trimStartMs,
+                        trimEndMs = trimEndMs,
+                        speed = speed,
+                        reverse = reverse,
+                        mute = mute,
                         estimateLabel = viewModel.currentEstimate()?.let {
                             "${Formatters.formatFileSize(it.estimatedSizeBytes)} • yaklaşık ${Formatters.formatDuration(it.estimatedDurationMillis)}"
                         },
@@ -205,6 +215,13 @@ fun MainScreen(
                         validateCustomFps = viewModel::validateCustomTargetFps,
                         onSetOutputSize = viewModel::setOutputSize,
                         onSetQuality = viewModel::setQuality,
+                        onTrimChange = { start, end ->
+                            viewModel.setTrimStartMs(start)
+                            viewModel.setTrimEndMs(end)
+                        },
+                        onSetSpeed = viewModel::setSpeed,
+                        onSetReverse = viewModel::setReverse,
+                        onSetMute = viewModel::setMute,
                         onStartProcessing = viewModel::startProcessing,
                         onCancelProcessing = viewModel::cancelProcessing,
                         onDismissProcessing = viewModel::resetProcessing,

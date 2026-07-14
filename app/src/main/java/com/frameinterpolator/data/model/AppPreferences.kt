@@ -5,5 +5,6 @@ data class AppPreferences(
     val notifyOnCompletion: Boolean = true,
     val rememberLastSelections: Boolean = true,
     val enableDetailedDiagnostics: Boolean = true,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val hasSeenOnboarding: Boolean = false
 )

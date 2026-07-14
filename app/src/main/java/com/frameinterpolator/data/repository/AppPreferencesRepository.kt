@@ -39,7 +39,8 @@ class AppPreferencesRepository(
                 enableDetailedDiagnostics = prefs[DETAILED_DIAGNOSTICS_KEY] ?: true,
                 themeMode = prefs[THEME_MODE_KEY]
                     ?.let(ThemeMode::valueOf)
-                    ?: AppPreferences().themeMode
+                    ?: AppPreferences().themeMode,
+                hasSeenOnboarding = prefs[HAS_SEEN_ONBOARDING_KEY] ?: false
             )
         }
 
@@ -73,11 +74,18 @@ class AppPreferencesRepository(
         }
     }
 
+    suspend fun updateHasSeenOnboarding(seen: Boolean) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[HAS_SEEN_ONBOARDING_KEY] = seen
+        }
+    }
+
     private companion object {
         val DEFAULT_QUALITY_KEY = stringPreferencesKey("default_quality")
         val NOTIFY_ON_COMPLETION_KEY = booleanPreferencesKey("notify_on_completion")
         val REMEMBER_LAST_SELECTIONS_KEY = booleanPreferencesKey("remember_last_selections")
         val DETAILED_DIAGNOSTICS_KEY = booleanPreferencesKey("enable_detailed_diagnostics")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
+        val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")
     }
 }

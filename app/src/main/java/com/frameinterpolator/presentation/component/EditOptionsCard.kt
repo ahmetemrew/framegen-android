@@ -1,0 +1,143 @@
+package com.frameinterpolator.presentation.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.frameinterpolator.util.Formatters
+
+private val speedPresets = listOf(0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 4f)
+
+@Composable
+fun EditOptionsCard(
+    durationMillis: Long,
+    trimStartMs: Long,
+    trimEndMs: Long,
+    speed: Float,
+    reverse: Boolean,
+    mute: Boolean,
+    onTrimChange: (Long, Long) -> Unit,
+    onSpeedChange: (Float) -> Unit,
+    onReverseChange: (Boolean) -> Unit,
+    onMuteChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val duration = durationMillis.coerceAtLeast(1)
+    val start = trimStartMs.coerceIn(0, duration)
+    val end = if (trimEndMs <= 0) duration else trimEndMs.coerceIn(0, duration)
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("5. Düzenleme", style = MaterialTheme.typography.titleLarge)
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Kırpma", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "${Formatters.formatDuration(start)} - ${Formatters.formatDuration(end)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                RangeSlider(
+                    value = start.toFloat()..end.toFloat(),
+                    onValueChange = { range ->
+                        onTrimChange(range.start.toLong(), range.endInclusive.toLong())
+                    },
+                    valueRange = 0f..duration.toFloat(),
+                    steps = 0
+                )
+                Text(
+                    text = "Videonun işlenecek bölümünü seç. Tümünü kullanmak için uçlarda bırak.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            HorizontalDivider()
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Hız", style = MaterialTheme.typography.bodyLarge)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    speedPresets.forEach { preset ->
+                        FilterChip(
+                            selected = speed == preset,
+                            onClick = { onSpeedChange(preset) },
+                            label = { Text("${preset}x") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        )
+                    }
+                }
+                Text(
+                    text = "1x dışında bir değer seçilirse ses de aynı oranda hızlandırılır/yavaşlatılır.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            HorizontalDivider()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Ters çevir", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "Videoyu sondan başa doğru export et.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = reverse, onCheckedChange = onReverseChange)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Sessiz", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "Çıktıya ses dahil edilmez.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = mute, onCheckedChange = onMuteChange)
+            }
+        }
+    }
+}

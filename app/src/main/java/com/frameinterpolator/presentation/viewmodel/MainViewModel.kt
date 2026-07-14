@@ -71,6 +71,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _interpolationMode = MutableStateFlow(ProcessingConfig.InterpolationMode.AI)
     val interpolationMode: StateFlow<ProcessingConfig.InterpolationMode> = _interpolationMode.asStateFlow()
 
+    private val _trimStartMs = MutableStateFlow(0L)
+    val trimStartMs: StateFlow<Long> = _trimStartMs.asStateFlow()
+
+    private val _trimEndMs = MutableStateFlow(-1L)
+    val trimEndMs: StateFlow<Long> = _trimEndMs.asStateFlow()
+
+    private val _speed = MutableStateFlow(1f)
+    val speed: StateFlow<Float> = _speed.asStateFlow()
+
+    private val _reverse = MutableStateFlow(false)
+    val reverse: StateFlow<Boolean> = _reverse.asStateFlow()
+
+    private val _mute = MutableStateFlow(false)
+    val mute: StateFlow<Boolean> = _mute.asStateFlow()
+
     private val _selectedPreset = MutableStateFlow<BuiltInPreset?>(null)
     val selectedPreset: StateFlow<BuiltInPreset?> = _selectedPreset.asStateFlow()
 
@@ -115,6 +130,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             videoRepository.getVideoMetadata(uri).fold(
                 onSuccess = { metadata ->
                     _videoMetadata.value = metadata
+                    _trimStartMs.value = 0L
+                    _trimEndMs.value = -1L
                     applyDefaultsForMetadata(metadata)
                     _processingState.value = ProcessingState.Idle
                 },
@@ -180,6 +197,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setInterpolationMode(mode: ProcessingConfig.InterpolationMode) {
         _interpolationMode.value = mode
+    }
+
+    fun setTrimStartMs(value: Long) {
+        val duration = _videoMetadata.value?.duration ?: return
+        _trimStartMs.value = value.coerceIn(0, duration)
+        if (_trimEndMs.value > 0 && _trimStartMs.value >= _trimEndMs.value) {
+            _trimEndMs.value = duration
+        }
+    }
+
+    fun setTrimEndMs(value: Long) {
+        val duration = _videoMetadata.value?.duration ?: return
+        _trimEndMs.value = if (value <= 0) duration else value.coerceIn(0, duration)
+        if (_trimStartMs.value >= _trimEndMs.value) {
+            _trimStartMs.value = 0
+        }
+    }
+
+    fun setSpeed(value: Float) {
+        _speed.value = value.coerceIn(0.25f, 4f)
+    }
+
+    fun setReverse(enabled: Boolean) {
+        _reverse.value = enabled
+    }
+
+    fun setMute(enabled: Boolean) {
+        _mute.value = enabled
     }
 
     fun validateCustomTargetFps(input: String): String? {
@@ -286,6 +331,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun completeOnboarding() {
+        viewModelScope.launch {
+            preferencesRepository.updateHasSeenOnboarding(true)
+        }
+    }
+
     fun currentEstimate(): ExportEstimate? {
         val metadata = _videoMetadata.value ?: return null
         val target = _targetFps.value ?: return null
@@ -315,6 +366,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _outputSize.value = getAvailableOutputSizes().firstOrNull()
             _quality.value = _preferences.value.defaultQuality
             _interpolationMode.value = ProcessingConfig.InterpolationMode.AI
+            _trimStartMs.value = 0L
+            _trimEndMs.value = -1L
+            _speed.value = 1f
+            _reverse.value = false
+            _mute.value = false
         }
     }
 
@@ -328,7 +384,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ?: (metadata.fps.toInt() + 1).coerceAtMost(240),
             outputSize = _outputSize.value ?: fallbackSize,
             quality = _quality.value,
-            interpolationMode = _interpolationMode.value
+            interpolationMode = _interpolationMode.value,
+            trimStartMs = _trimStartMs.value,
+            trimEndMs = _trimEndMs.value,
+            speed = _speed.value,
+            reverse = _reverse.value,
+            mute = _mute.value
         )
     }
 }

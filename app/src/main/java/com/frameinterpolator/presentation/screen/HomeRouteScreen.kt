@@ -42,6 +42,7 @@ import com.frameinterpolator.data.model.OutputSize
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.VideoMetadata
+import com.frameinterpolator.presentation.component.EditOptionsCard
 import com.frameinterpolator.presentation.component.FPSSelectorCard
 import com.frameinterpolator.presentation.component.ProcessingCard
 import com.frameinterpolator.presentation.component.QualityCard
@@ -57,6 +58,11 @@ fun HomeRouteScreen(
     quality: ProcessingConfig.QualityPreset,
     interpolationMode: ProcessingConfig.InterpolationMode,
     selectedPreset: BuiltInPreset?,
+    trimStartMs: Long,
+    trimEndMs: Long,
+    speed: Float,
+    reverse: Boolean,
+    mute: Boolean,
     estimateLabel: String?,
     availableFps: List<Int>,
     availableSizes: List<OutputSize>,
@@ -69,6 +75,10 @@ fun HomeRouteScreen(
     validateCustomFps: (String) -> String?,
     onSetOutputSize: (OutputSize) -> Unit,
     onSetQuality: (ProcessingConfig.QualityPreset) -> Unit,
+    onTrimChange: (Long, Long) -> Unit,
+    onSetSpeed: (Float) -> Unit,
+    onSetReverse: (Boolean) -> Unit,
+    onSetMute: (Boolean) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
@@ -135,6 +145,20 @@ fun HomeRouteScreen(
                 QualityCard(
                     selectedQuality = quality,
                     onQualityChanged = onSetQuality
+                )
+            }
+            item {
+                EditOptionsCard(
+                    durationMillis = metadata.duration,
+                    trimStartMs = trimStartMs,
+                    trimEndMs = trimEndMs,
+                    speed = speed,
+                    reverse = reverse,
+                    mute = mute,
+                    onTrimChange = onTrimChange,
+                    onSpeedChange = onSetSpeed,
+                    onReverseChange = onSetReverse,
+                    onMuteChange = onSetMute
                 )
             }
         }

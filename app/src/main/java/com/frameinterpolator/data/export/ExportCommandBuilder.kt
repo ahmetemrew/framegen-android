@@ -27,21 +27,42 @@ object ExportCommandBuilder {
         }
         filters += "minterpolate=fps=${request.config.targetFps}"
 
-        return listOf(
+        val trimStartMs = request.config.trimStartMs.coerceAtLeast(0)
+        val trimEndMs = if (request.config.trimEndMs > 0) {
+            request.config.trimEndMs.coerceAtMost(request.sourceDurationMillis)
+        } else {
+            request.sourceDurationMillis
+        }
+
+        val command = mutableListOf(
             "-y",
+            "-ss", (trimStartMs / 1000.0).toString(),
+            "-to", (trimEndMs / 1000.0).toString(),
             "-i", quote(request.inputPath),
             "-map", "0:v:0",
-            "-map", "0:a?",
             "-vf", quote(filters.joinToString(",")),
             "-c:v", "libx264",
             "-preset", request.config.quality.preset,
             "-crf", request.config.quality.crf.toString(),
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "192k",
-            "-movflags", "+faststart",
-            quote(request.outputPath)
-        ).joinToString(" ")
+            "-pix_fmt", "yuv420p"
+        )
+
+        if (request.config.mute) {
+            command += "-an"
+        } else {
+            command += "-map"
+            command += "0:a?"
+            command += "-c:a"
+            command += "aac"
+            command += "-b:a"
+            command += "192k"
+        }
+
+        command += "-movflags"
+        command += "+faststart"
+        command += quote(request.outputPath)
+
+        return command.joinToString(" ")
     }
 
     fun createOutputDisplayName(

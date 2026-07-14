@@ -10,7 +10,12 @@ data class ProcessingConfig(
     val targetFps: Int,
     val outputSize: OutputSize,
     val quality: QualityPreset,
-    val interpolationMode: InterpolationMode = InterpolationMode.AI
+    val interpolationMode: InterpolationMode = InterpolationMode.AI,
+    val trimStartMs: Long = 0L,
+    val trimEndMs: Long = -1L,
+    val speed: Float = 1f,
+    val reverse: Boolean = false,
+    val mute: Boolean = false
 ) {
     enum class InterpolationMode(
         val label: String,
