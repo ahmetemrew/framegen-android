@@ -200,6 +200,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setTargetFps(fps: Int) {
+        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS) return
         val sourceFps = _videoMetadata.value?.fps ?: return
         if (ProcessingOptions.isValidTargetFps(sourceFps, fps)) {
             _targetFps.value = fps
@@ -208,6 +209,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setInterpolationMode(mode: ProcessingConfig.InterpolationMode) {
         _interpolationMode.value = mode
+        if (mode == ProcessingConfig.InterpolationMode.COMPRESS) {
+            _targetFps.value = _videoMetadata.value?.fps?.toInt()
+        } else if (_targetFps.value == null) {
+            _targetFps.value = getAvailableFps().firstOrNull()
+        }
     }
 
     fun setOutputFormat(format: ProcessingConfig.OutputFormat) {
@@ -243,6 +249,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun validateCustomTargetFps(input: String): String? {
+        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS) {
+            return "Sıkıştırma modunda FPS değiştirilmez."
+        }
         val sourceFps = _videoMetadata.value?.fps ?: return "Önce bir video seç."
         val targetFps = input.trim().toIntOrNull() ?: return "Tam sayı gir."
 
@@ -254,6 +263,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun applyCustomTargetFps(input: String): Boolean {
+        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS) return false
         val error = validateCustomTargetFps(input)
         if (error == null) {
             _targetFps.value = input.trim().toInt()

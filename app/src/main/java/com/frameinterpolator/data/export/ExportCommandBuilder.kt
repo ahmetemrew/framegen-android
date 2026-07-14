@@ -19,14 +19,6 @@ data class ExportRequest(
 
 object ExportCommandBuilder {
     fun build(request: ExportRequest): String {
-        val filters = mutableListOf<String>()
-        if (request.config.outputSize.width != request.sourceWidth ||
-            request.config.outputSize.height != request.sourceHeight
-        ) {
-            filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
-        }
-        filters += "minterpolate=fps=${request.config.targetFps}"
-
         val trimStartMs = request.config.trimStartMs.coerceAtLeast(0)
         val trimEndMs = if (request.config.trimEndMs > 0) {
             request.config.trimEndMs.coerceAtMost(request.sourceDurationMillis)
@@ -34,10 +26,70 @@ object ExportCommandBuilder {
             request.sourceDurationMillis
         }
 
-        return when (request.config.outputFormat) {
-            ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
-            else -> buildMp4Command(request, filters, trimStartMs, trimEndMs)
+        return when (request.config.interpolationMode) {
+            ProcessingConfig.InterpolationMode.COMPRESS -> buildCompressCommand(request, trimStartMs, trimEndMs)
+            else -> {
+                val filters = mutableListOf<String>()
+                if (request.config.outputSize.width != request.sourceWidth ||
+                    request.config.outputSize.height != request.sourceHeight
+                ) {
+                    filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
+                }
+                filters += "minterpolate=fps=${request.config.targetFps}"
+
+                when (request.config.outputFormat) {
+                    ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
+                    else -> buildMp4Command(request, filters, trimStartMs, trimEndMs)
+                }
+            }
         }
+    }
+
+    private fun buildCompressCommand(
+        request: ExportRequest,
+        trimStartMs: Long,
+        trimEndMs: Long
+    ): String {
+        val filters = mutableListOf<String>()
+        if (request.config.outputSize.width != request.sourceWidth ||
+            request.config.outputSize.height != request.sourceHeight
+        ) {
+            filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
+        }
+
+        val command = mutableListOf(
+            "-y",
+            "-ss", (trimStartMs / 1000.0).toString(),
+            "-to", (trimEndMs / 1000.0).toString(),
+            "-i", quote(request.inputPath),
+            "-map", "0:v:0",
+            "-c:v", "libx264",
+            "-preset", request.config.quality.preset,
+            "-crf", request.config.quality.crf.toString(),
+            "-pix_fmt", "yuv420p"
+        )
+
+        if (filters.isNotEmpty()) {
+            command += "-vf"
+            command += quote(filters.joinToString(","))
+        }
+
+        if (request.config.mute) {
+            command += "-an"
+        } else {
+            command += "-map"
+            command += "0:a?"
+            command += "-c:a"
+            command += "aac"
+            command += "-b:a"
+            command += "192k"
+        }
+
+        command += "-movflags"
+        command += "+faststart"
+        command += quote(request.outputPath)
+
+        return command.joinToString(" ")
     }
 
     private fun buildMp4Command(

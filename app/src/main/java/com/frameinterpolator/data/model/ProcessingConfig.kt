@@ -32,6 +32,11 @@ data class ProcessingConfig(
             label = "Hızlı",
             shortLabel = "Klasik",
             description = "FFmpeg minterpolate kullanır. Daha hızlıdır ama AI değildir."
+        ),
+        COMPRESS(
+            label = "Sıkıştır",
+            shortLabel = "Sıkıştır",
+            description = "FPS değiştirmeden sadece çözünürlük ve kaliteyle yeniden kodlar."
         )
     }
 

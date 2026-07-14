@@ -43,6 +43,7 @@ class VideoExportPipeline(
         when (config.interpolationMode) {
             ProcessingConfig.InterpolationMode.CLASSIC -> exportClassic(metadata, config, onProgress)
             ProcessingConfig.InterpolationMode.AI -> exportAi(metadata, config, onProgress)
+            ProcessingConfig.InterpolationMode.COMPRESS -> exportClassic(metadata, config, onProgress)
         }
     }
 
