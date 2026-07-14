@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ThemeMode
+import com.frameinterpolator.presentation.theme.AppColorScheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -40,6 +41,9 @@ class AppPreferencesRepository(
                 themeMode = prefs[THEME_MODE_KEY]
                     ?.let(ThemeMode::valueOf)
                     ?: AppPreferences().themeMode,
+                colorScheme = prefs[COLOR_SCHEME_KEY]
+                    ?.let(AppColorScheme::valueOf)
+                    ?: AppPreferences().colorScheme,
                 dynamicColors = prefs[DYNAMIC_COLORS_KEY] ?: false,
                 autoShareOnComplete = prefs[AUTO_SHARE_KEY] ?: false,
                 hasSeenOnboarding = prefs[HAS_SEEN_ONBOARDING_KEY] ?: false
@@ -88,6 +92,12 @@ class AppPreferencesRepository(
         }
     }
 
+    suspend fun updateColorScheme(colorScheme: AppColorScheme) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[COLOR_SCHEME_KEY] = colorScheme.name
+        }
+    }
+
     suspend fun updateHasSeenOnboarding(seen: Boolean) {
         context.appPreferencesDataStore.edit { prefs ->
             prefs[HAS_SEEN_ONBOARDING_KEY] = seen
@@ -100,6 +110,7 @@ class AppPreferencesRepository(
         val REMEMBER_LAST_SELECTIONS_KEY = booleanPreferencesKey("remember_last_selections")
         val DETAILED_DIAGNOSTICS_KEY = booleanPreferencesKey("enable_detailed_diagnostics")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
+        val COLOR_SCHEME_KEY = stringPreferencesKey("color_scheme")
         val DYNAMIC_COLORS_KEY = booleanPreferencesKey("dynamic_colors")
         val AUTO_SHARE_KEY = booleanPreferencesKey("auto_share_on_complete")
         val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")

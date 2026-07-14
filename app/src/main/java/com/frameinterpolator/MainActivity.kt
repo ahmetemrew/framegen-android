@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
 
             FrameInterpolatorTheme(
                 themeMode = preferences.themeMode,
+                colorScheme = preferences.colorScheme,
                 dynamicColor = preferences.dynamicColors
             ) {
                 Surface(

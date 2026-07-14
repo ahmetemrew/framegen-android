@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ThemeMode
+import com.frameinterpolator.presentation.theme.AppColorScheme
 
 @Composable
 fun SettingsRouteScreen(
@@ -41,6 +42,7 @@ fun SettingsRouteScreen(
     onRememberSelectionsChanged: (Boolean) -> Unit,
     onDiagnosticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ThemeMode) -> Unit,
+    onColorSchemeChanged: (AppColorScheme) -> Unit,
     onDynamicColorsChanged: (Boolean) -> Unit,
     onAutoShareChanged: (Boolean) -> Unit
 ) {
@@ -127,6 +129,18 @@ fun SettingsRouteScreen(
                                     }
                                 )
                             }
+                        )
+                    }
+                }
+
+                Text("Renk paleti", style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppColorScheme.entries.forEach { scheme ->
+                        FilterChip(
+                            selected = preferences.colorScheme == scheme,
+                            onClick = { onColorSchemeChanged(scheme) },
+                            label = { Text(scheme.displayName) },
+                            enabled = !preferences.dynamicColors
                         )
                     }
                 }

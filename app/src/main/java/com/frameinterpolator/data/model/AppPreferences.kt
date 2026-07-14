@@ -6,6 +6,7 @@ data class AppPreferences(
     val rememberLastSelections: Boolean = true,
     val enableDetailedDiagnostics: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val colorScheme: com.frameinterpolator.presentation.theme.AppColorScheme = com.frameinterpolator.presentation.theme.AppColorScheme.TEAL,
     val dynamicColors: Boolean = false,
     val autoShareOnComplete: Boolean = false,
     val hasSeenOnboarding: Boolean = false

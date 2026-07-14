@@ -285,6 +285,7 @@ fun MainScreen(
                         onRememberSelectionsChanged = viewModel::updateRememberSelections,
                         onDiagnosticsChanged = viewModel::updateDetailedDiagnostics,
                         onThemeModeChanged = viewModel::updateThemeMode,
+                        onColorSchemeChanged = viewModel::updateColorScheme,
                         onDynamicColorsChanged = viewModel::updateDynamicColors,
                         onAutoShareChanged = viewModel::updateAutoShareOnComplete
                     )

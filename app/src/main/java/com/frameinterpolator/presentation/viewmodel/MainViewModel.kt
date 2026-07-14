@@ -398,6 +398,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateColorScheme(colorScheme: com.frameinterpolator.presentation.theme.AppColorScheme) {
+        viewModelScope.launch {
+            preferencesRepository.updateColorScheme(colorScheme)
+        }
+    }
+
     fun updateDynamicColors(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.updateDynamicColors(enabled)
