@@ -255,6 +255,7 @@ fun MainScreen(
                         onClearDiagnostics = viewModel::clearDiagnostics,
                         onCancelExport = viewModel::cancelProcessing,
                         onDismissProcessing = viewModel::resetProcessing,
+                        onDeleteHistoryItem = viewModel::deleteHistoryItem,
                         onOpenVideo = ::openVideo,
                         onShareVideo = ::shareVideo
                     )

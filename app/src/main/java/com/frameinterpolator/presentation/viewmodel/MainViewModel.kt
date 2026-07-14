@@ -170,6 +170,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteHistoryItem(uri: Uri) {
+        viewModelScope.launch {
+            if (historyRepository.deleteHistoryItem(uri)) {
+                refreshHistory()
+            }
+        }
+    }
+
     fun refreshHistory() {
         viewModelScope.launch {
             _history.value = historyRepository.loadHistory()

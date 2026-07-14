@@ -2,6 +2,7 @@ package com.frameinterpolator.data.repository
 
 import android.content.ContentUris
 import android.content.Context
+import android.net.Uri
 import android.provider.MediaStore
 import com.frameinterpolator.data.model.ExportHistoryItem
 import com.frameinterpolator.util.Constants
@@ -13,33 +14,47 @@ class ExportHistoryRepository(
 ) {
     suspend fun loadHistory(limit: Int = 50): List<ExportHistoryItem> = withContext(Dispatchers.IO) {
         val history = mutableListOf<ExportHistoryItem>()
+        history += loadFromCollection(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, isVideo = true, limit)
+        history += loadFromCollection(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, isVideo = false, limit)
+        return@withContext history
+            .filter { it.displayName.isNotBlank() }
+            .sortedByDescending { it.dateAddedMillis }
+            .take(limit)
+    }
+
+    private fun loadFromCollection(
+        collection: Uri,
+        isVideo: Boolean,
+        limit: Int
+    ): List<ExportHistoryItem> {
+        val history = mutableListOf<ExportHistoryItem>()
         val projection = arrayOf(
-            MediaStore.Video.Media._ID,
-            MediaStore.Video.Media.DISPLAY_NAME,
-            MediaStore.Video.Media.DATE_ADDED,
-            MediaStore.Video.Media.DURATION,
-            MediaStore.Video.Media.SIZE,
-            MediaStore.Video.Media.WIDTH,
-            MediaStore.Video.Media.HEIGHT,
-            MediaStore.Video.Media.RELATIVE_PATH
+            MediaStore.MediaColumns._ID,
+            MediaStore.MediaColumns.DISPLAY_NAME,
+            MediaStore.MediaColumns.DATE_ADDED,
+            MediaStore.MediaColumns.SIZE,
+            MediaStore.MediaColumns.WIDTH,
+            MediaStore.MediaColumns.HEIGHT,
+            MediaStore.MediaColumns.RELATIVE_PATH,
+            MediaStore.MediaColumns.DURATION
         )
 
-        val sortOrder = "${MediaStore.Video.Media.DATE_ADDED} DESC"
+        val sortOrder = "${MediaStore.MediaColumns.DATE_ADDED} DESC"
         context.contentResolver.query(
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            collection,
             projection,
             null,
             null,
             sortOrder
         )?.use { cursor ->
-            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
-            val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
-            val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED)
-            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
-            val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
-            val widthColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.WIDTH)
-            val heightColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.HEIGHT)
-            val pathColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.RELATIVE_PATH)
+            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
+            val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
+            val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
+            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DURATION)
+            val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+            val widthColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.WIDTH)
+            val heightColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.HEIGHT)
+            val pathColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
 
             while (cursor.moveToNext() && history.size < limit) {
                 val relativePath = cursor.getString(pathColumn).orEmpty()
@@ -50,19 +65,25 @@ class ExportHistoryRepository(
                 val id = cursor.getLong(idColumn)
                 val displayName = cursor.getString(nameColumn).orEmpty()
                 history += ExportHistoryItem(
-                    uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id),
+                    uri = ContentUris.withAppendedId(collection, id),
                     displayName = displayName,
                     targetFps = parseTargetFps(displayName),
                     width = cursor.getInt(widthColumn),
                     height = cursor.getInt(heightColumn),
                     sizeBytes = cursor.getLong(sizeColumn),
-                    durationMillis = cursor.getLong(durationColumn),
+                    durationMillis = if (isVideo) cursor.getLong(durationColumn) else 0L,
                     dateAddedMillis = cursor.getLong(dateColumn) * 1000L
                 )
             }
         }
 
-        history
+        return history
+    }
+
+    suspend fun deleteHistoryItem(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.delete(uri, null, null) > 0
+        }.getOrDefault(false)
     }
 
     private fun parseTargetFps(displayName: String): Int? {

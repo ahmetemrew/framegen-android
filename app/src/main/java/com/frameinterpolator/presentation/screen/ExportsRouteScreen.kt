@@ -46,6 +46,7 @@ fun ExportsRouteScreen(
     onClearDiagnostics: () -> Unit,
     onCancelExport: () -> Unit,
     onDismissProcessing: () -> Unit,
+    onDeleteHistoryItem: (Uri) -> Unit,
     onOpenVideo: (Uri) -> Unit,
     onShareVideo: (Uri) -> Unit
 ) {
@@ -96,7 +97,12 @@ fun ExportsRouteScreen(
             }
         }
         items(history) { export ->
-            ExportHistoryCard(export, onOpenVideo, onShareVideo)
+            ExportHistoryCard(
+                item = export,
+                onOpenVideo = onOpenVideo,
+                onShareVideo = onShareVideo,
+                onDelete = { onDeleteHistoryItem(export.uri) }
+            )
         }
         item { Spacer(modifier = Modifier.height(90.dp)) }
     }
@@ -182,7 +188,8 @@ private fun DiagnosticsPanel(
 private fun ExportHistoryCard(
     item: ExportHistoryItem,
     onOpenVideo: (Uri) -> Unit,
-    onShareVideo: (Uri) -> Unit
+    onShareVideo: (Uri) -> Unit,
+    onDelete: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -198,7 +205,7 @@ private fun ExportHistoryCard(
                     item.targetFps?.let { "$it FPS" },
                     item.resolutionLabel,
                     Formatters.formatFileSize(item.sizeBytes),
-                    Formatters.formatDuration(item.durationMillis)
+                    if (item.durationMillis > 0) Formatters.formatDuration(item.durationMillis) else null
                 ).joinToString(" • "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -214,6 +221,9 @@ private fun ExportHistoryCard(
                 }
                 OutlinedButton(onClick = { onShareVideo(item.uri) }) {
                     Text("Paylaş")
+                }
+                OutlinedButton(onClick = onDelete) {
+                    Text("Sil")
                 }
             }
         }
