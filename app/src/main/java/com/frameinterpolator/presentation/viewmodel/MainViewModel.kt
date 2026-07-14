@@ -16,6 +16,7 @@ import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingOptions
 import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.QueueState
+import com.frameinterpolator.data.model.ThemeMode
 import com.frameinterpolator.data.model.VideoMetadata
 import com.frameinterpolator.data.repository.AppPreferencesRepository
 import com.frameinterpolator.data.repository.ExportHistoryRepository
@@ -276,6 +277,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!enabled) {
                 exportRepository.clearDiagnostics()
             }
+        }
+    }
+
+    fun updateThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch {
+            preferencesRepository.updateThemeMode(themeMode)
         }
     }
 

@@ -112,6 +112,10 @@ public:
             timestep = std::max(0.0f, std::min(1.0f, timestep)); // Clamp to valid range
         }
 
+        // Create timestep tensor once for both GPU and CPU paths
+        ncnn::Mat timestep_mat(1);
+        timestep_mat[0] = timestep;
+
         // Create input tensors (make copies for normalization)
         ncnn::Mat in0_resized, in1_resized;
         
@@ -161,6 +165,18 @@ public:
             ex.set_blob_vkallocator(blob_vkallocator);
             ex.set_workspace_vkallocator(blob_vkallocator);
             ex.set_staging_vkallocator(staging_vkallocator);
+
+            // Upload inputs to GPU
+            ncnn::VkMat in0_gpu, in1_gpu, timestep_gpu;
+            cmd.record_upload(in0_resized, in0_gpu, flownet.opt);
+            cmd.record_upload(in1_resized, in1_gpu, flownet.opt);
+            cmd.record_upload(timestep_mat, timestep_gpu, flownet.opt);
+            cmd.submit_and_wait();
+
+            // Set inputs
+            ex.input("in0", in0_gpu);
+            ex.input("in1", in1_gpu);
+            ex.input("in2", timestep_gpu);
 
             // Extract output on GPU
             ncnn::VkMat out_gpu;
@@ -261,10 +277,6 @@ public:
         // Set inputs (use exact names from .param file)
         ex.input("in0", in0_resized);
         ex.input("in1", in1_resized);
-
-        // Create timestep tensor
-        ncnn::Mat timestep_mat(1);
-        timestep_mat[0] = timestep;
         ex.input("in2", timestep_mat);
 
         // Extract output (use exact name from .param file)

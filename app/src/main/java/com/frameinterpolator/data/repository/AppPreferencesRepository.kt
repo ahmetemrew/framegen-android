@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.ProcessingConfig
+import com.frameinterpolator.data.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -35,7 +36,10 @@ class AppPreferencesRepository(
                     ?: AppPreferences().defaultQuality,
                 notifyOnCompletion = prefs[NOTIFY_ON_COMPLETION_KEY] ?: true,
                 rememberLastSelections = prefs[REMEMBER_LAST_SELECTIONS_KEY] ?: true,
-                enableDetailedDiagnostics = prefs[DETAILED_DIAGNOSTICS_KEY] ?: true
+                enableDetailedDiagnostics = prefs[DETAILED_DIAGNOSTICS_KEY] ?: true,
+                themeMode = prefs[THEME_MODE_KEY]
+                    ?.let(ThemeMode::valueOf)
+                    ?: AppPreferences().themeMode
             )
         }
 
@@ -63,10 +67,17 @@ class AppPreferencesRepository(
         }
     }
 
+    suspend fun updateThemeMode(themeMode: ThemeMode) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[THEME_MODE_KEY] = themeMode.name
+        }
+    }
+
     private companion object {
         val DEFAULT_QUALITY_KEY = stringPreferencesKey("default_quality")
         val NOTIFY_ON_COMPLETION_KEY = booleanPreferencesKey("notify_on_completion")
         val REMEMBER_LAST_SELECTIONS_KEY = booleanPreferencesKey("remember_last_selections")
         val DETAILED_DIAGNOSTICS_KEY = booleanPreferencesKey("enable_detailed_diagnostics")
+        val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
     }
 }

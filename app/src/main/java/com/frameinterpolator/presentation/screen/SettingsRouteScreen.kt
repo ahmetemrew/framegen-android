@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.ProcessingConfig
+import com.frameinterpolator.data.model.ThemeMode
 
 @Composable
 fun SettingsRouteScreen(
@@ -38,7 +39,8 @@ fun SettingsRouteScreen(
     onQualityChanged: (ProcessingConfig.QualityPreset) -> Unit,
     onNotifyChanged: (Boolean) -> Unit,
     onRememberSelectionsChanged: (Boolean) -> Unit,
-    onDiagnosticsChanged: (Boolean) -> Unit
+    onDiagnosticsChanged: (Boolean) -> Unit,
+    onThemeModeChanged: (ThemeMode) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -91,6 +93,37 @@ fun SettingsRouteScreen(
             checked = preferences.enableDetailedDiagnostics,
             onCheckedChange = onDiagnosticsChanged
         )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text("Tema", style = MaterialTheme.typography.titleLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = preferences.themeMode == mode,
+                            onClick = { onThemeModeChanged(mode) },
+                            label = {
+                                Text(
+                                    when (mode) {
+                                        ThemeMode.SYSTEM -> "Sistem"
+                                        ThemeMode.LIGHT -> "Açık"
+                                        ThemeMode.DARK -> "Koyu"
+                                        ThemeMode.OLED -> "OLED"
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(90.dp))
     }
 }

@@ -6,7 +6,9 @@ object ProcessingOptions {
     private val presetTargetFps = listOf(24, 30, 60, 120)
 
     fun availableTargetFps(sourceFps: Double): List<Int> {
-        return presetTargetFps.filter { it > sourceFps }
+        val greater = presetTargetFps.filter { it > sourceFps }
+        val equalOrLower = presetTargetFps.filter { it <= sourceFps }
+        return if (greater.isNotEmpty()) greater + equalOrLower else equalOrLower
     }
 
     fun isLowSourceFps(sourceFps: Double): Boolean {
@@ -14,7 +16,7 @@ object ProcessingOptions {
     }
 
     fun isValidTargetFps(sourceFps: Double, targetFps: Int): Boolean {
-        return targetFps in 1..240 && targetFps.toDouble() > sourceFps
+        return targetFps in 1..240 && targetFps.toDouble() >= sourceFps
     }
 
     fun availableOutputSizes(width: Int, height: Int): List<OutputSize> {
@@ -27,19 +29,28 @@ object ProcessingOptions {
             OutputSize(width, height, "Orijinal")
         )
 
-        listOf(
+        // Standard resolution presets (width in pixels)
+        val resolutionPresets = listOf(
+            "360p" to 640,
+            "480p" to 854,
+            "720p" to 1280,
             "1080p" to 1920,
-            "720p" to 1280
-        ).forEach { (label, targetWidth) ->
-            if (targetWidth < width) {
-                presets += OutputSize(
-                    width = targetWidth,
-                    height = (targetWidth / aspectRatio).roundToInt(),
-                    label = label
-                )
-            }
+            "1440p" to 2560,
+            "2160p" to 3840
+        )
+
+        resolutionPresets.forEach { (label, targetWidth) ->
+            // Skip if too close to original (within 5% width difference)
+            if (kotlin.math.abs(targetWidth - width) <= width * 0.05) return@forEach
+
+            presets += OutputSize(
+                width = targetWidth,
+                height = (targetWidth / aspectRatio).roundToInt(),
+                label = label
+            )
         }
 
         return presets.distinctBy { "${it.width}x${it.height}" }
+            .sortedBy { it.width }
     }
 }

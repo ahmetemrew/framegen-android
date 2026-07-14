@@ -169,19 +169,11 @@ fun MainScreen(
                 }
             }
         }
-    ) { paddingValues ->
+        ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
-                            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.24f),
-                            MaterialTheme.colorScheme.background
-                        )
-                    )
-                )
+                .background(MaterialTheme.colorScheme.background)
         ) {
             NavHost(
                 navController = navController,
@@ -255,7 +247,8 @@ fun MainScreen(
                         onQualityChanged = viewModel::updateDefaultQuality,
                         onNotifyChanged = viewModel::updateNotifyOnCompletion,
                         onRememberSelectionsChanged = viewModel::updateRememberSelections,
-                        onDiagnosticsChanged = viewModel::updateDetailedDiagnostics
+                        onDiagnosticsChanged = viewModel::updateDetailedDiagnostics,
+                        onThemeModeChanged = viewModel::updateThemeMode
                     )
                 }
             }
