@@ -92,6 +92,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _rotation = MutableStateFlow(ProcessingConfig.Rotation.NONE)
     val rotation: StateFlow<ProcessingConfig.Rotation> = _rotation.asStateFlow()
 
+    private val _upscaleQuality = MutableStateFlow(ProcessingConfig.UpscaleQuality.QUALITY)
+    val upscaleQuality: StateFlow<ProcessingConfig.UpscaleQuality> = _upscaleQuality.asStateFlow()
+
     private val _selectedPreset = MutableStateFlow<BuiltInPreset?>(null)
     val selectedPreset: StateFlow<BuiltInPreset?> = _selectedPreset.asStateFlow()
 
@@ -199,11 +202,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getAvailableOutputSizes(): List<OutputSize> {
         val metadata = _videoMetadata.value ?: return emptyList()
-        return ProcessingOptions.availableOutputSizes(metadata.width, metadata.height)
+        return if (_interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE) {
+            ProcessingOptions.availableUpscaleSizes(metadata.width, metadata.height)
+        } else {
+            ProcessingOptions.availableOutputSizes(metadata.width, metadata.height)
+        }
     }
 
     fun setTargetFps(fps: Int) {
-        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS) return
+        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS ||
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE
+        ) return
         val sourceFps = _videoMetadata.value?.fps ?: return
         if (ProcessingOptions.isValidTargetFps(sourceFps, fps)) {
             _targetFps.value = fps
@@ -215,11 +224,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (mode == ProcessingConfig.InterpolationMode.AI) {
             _rotation.value = ProcessingConfig.Rotation.NONE
         }
-        if (mode == ProcessingConfig.InterpolationMode.COMPRESS) {
-            _targetFps.value = _videoMetadata.value?.fps?.toInt()
-        } else if (_targetFps.value == null) {
-            _targetFps.value = getAvailableFps().firstOrNull()
+        val metadata = _videoMetadata.value
+        when (mode) {
+            ProcessingConfig.InterpolationMode.COMPRESS,
+            ProcessingConfig.InterpolationMode.UPSCALE -> {
+                _targetFps.value = metadata?.fps?.toInt()
+            }
+            else -> {
+                if (_targetFps.value == null) {
+                    _targetFps.value = getAvailableFps().firstOrNull()
+                }
+            }
         }
+        // Re-evaluate output size so upscale mode cannot keep a smaller resolution
+        applyOutputSizeForMode()
     }
 
     fun setOutputFormat(format: ProcessingConfig.OutputFormat) {
@@ -258,9 +276,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _rotation.value = rotation
     }
 
+    fun setUpscaleQuality(quality: ProcessingConfig.UpscaleQuality) {
+        _upscaleQuality.value = quality
+    }
+
     fun validateCustomTargetFps(input: String): String? {
-        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS) {
-            return "Sıkıştırma modunda FPS değiştirilmez."
+        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS ||
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE
+        ) {
+            return "Bu modda FPS değiştirilmez."
         }
         val sourceFps = _videoMetadata.value?.fps ?: return "Önce bir video seç."
         val targetFps = input.trim().toIntOrNull() ?: return "Tam sayı gir."
@@ -273,7 +297,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun applyCustomTargetFps(input: String): Boolean {
-        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS) return false
+        if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS ||
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE
+        ) return false
         val error = validateCustomTargetFps(input)
         if (error == null) {
             _targetFps.value = input.trim().toInt()
@@ -408,9 +434,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         if (_preferences.value.rememberLastSelections) {
-            _targetFps.value = _targetFps.value?.takeIf {
-                ProcessingOptions.isValidTargetFps(metadata.fps, it)
-            } ?: getAvailableFps().firstOrNull()
+            when (_interpolationMode.value) {
+                ProcessingConfig.InterpolationMode.COMPRESS,
+                ProcessingConfig.InterpolationMode.UPSCALE -> {
+                    _targetFps.value = metadata.fps.toInt()
+                }
+                else -> {
+                    _targetFps.value = _targetFps.value?.takeIf {
+                        ProcessingOptions.isValidTargetFps(metadata.fps, it)
+                    } ?: getAvailableFps().firstOrNull()
+                }
+            }
             _outputSize.value = _outputSize.value?.takeIf { selected ->
                 getAvailableOutputSizes().any { it.width == selected.width && it.height == selected.height }
             } ?: getAvailableOutputSizes().firstOrNull()
@@ -426,7 +460,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _reverse.value = false
             _mute.value = false
             _rotation.value = ProcessingConfig.Rotation.NONE
+            _upscaleQuality.value = ProcessingConfig.UpscaleQuality.QUALITY
         }
+    }
+
+    private fun applyOutputSizeForMode() {
+        _outputSize.value = _outputSize.value?.takeIf { selected ->
+            getAvailableOutputSizes().any { it.width == selected.width && it.height == selected.height }
+        } ?: getAvailableOutputSizes().firstOrNull()
     }
 
     private fun buildConfigFor(metadata: VideoMetadata): ProcessingConfig {
@@ -446,7 +487,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             speed = _speed.value,
             reverse = _reverse.value,
             mute = _mute.value,
-            rotation = _rotation.value
+            rotation = _rotation.value,
+            upscaleQuality = _upscaleQuality.value
         )
     }
 }

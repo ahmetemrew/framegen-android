@@ -79,6 +79,8 @@ fun MainScreen(
     val mute by viewModel.mute.collectAsState()
     val rotation by viewModel.rotation.collectAsState()
 
+    val upscaleQuality by viewModel.upscaleQuality.collectAsState()
+
     fun openVideo(uri: Uri) {
         context.startActivity(
             Intent(Intent.ACTION_VIEW).apply {
@@ -213,6 +215,8 @@ fun MainScreen(
                         reverse = reverse,
                         mute = mute,
                         rotation = rotation,
+                        upscaleQuality = upscaleQuality,
+                        onSetUpscaleQuality = viewModel::setUpscaleQuality,
                         estimateLabel = viewModel.currentEstimate()?.let {
                             "${Formatters.formatFileSize(it.estimatedSizeBytes)} • yaklaşık ${Formatters.formatDuration(it.estimatedDurationMillis)}"
                         },

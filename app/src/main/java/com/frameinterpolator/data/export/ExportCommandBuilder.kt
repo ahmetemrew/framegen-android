@@ -28,6 +28,7 @@ object ExportCommandBuilder {
 
         return when (request.config.interpolationMode) {
             ProcessingConfig.InterpolationMode.COMPRESS -> buildCompressCommand(request, trimStartMs, trimEndMs)
+            ProcessingConfig.InterpolationMode.UPSCALE -> buildUpscaleCommand(request, trimStartMs, trimEndMs)
             else -> {
                 val filters = mutableListOf<String>()
                 if (request.config.outputSize.width != request.sourceWidth ||
@@ -96,6 +97,22 @@ object ExportCommandBuilder {
         command += quote(request.outputPath)
 
         return command.joinToString(" ")
+    }
+
+    private fun buildUpscaleCommand(
+        request: ExportRequest,
+        trimStartMs: Long,
+        trimEndMs: Long
+    ): String {
+        val filters = mutableListOf<String>()
+        val flags = request.config.upscaleQuality.scaleFlags
+        filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=$flags"
+        appendRotationFilter(filters, request.config.rotation)
+
+        return when (request.config.outputFormat) {
+            ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
+            else -> buildMp4Command(request, filters, trimStartMs, trimEndMs)
+        }
     }
 
     private fun buildMp4Command(
@@ -169,7 +186,7 @@ object ExportCommandBuilder {
         val baseName = sourceName.substringBeforeLast('.')
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_')
-            .ifEmpty { "frameforge" }
+            .ifEmpty { "framegen" }
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(timestampMillis))
         return "${baseName}_${interpolationMode.shortLabel.lowercase(Locale.US)}_${targetFps}fps_${outputSize.label.lowercase(Locale.US)}_${timestamp}.${outputFormat.extension}"
     }

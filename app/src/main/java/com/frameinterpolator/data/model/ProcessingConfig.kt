@@ -17,7 +17,8 @@ data class ProcessingConfig(
     val speed: Float = 1f,
     val reverse: Boolean = false,
     val mute: Boolean = false,
-    val rotation: Rotation = Rotation.NONE
+    val rotation: Rotation = Rotation.NONE,
+    val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY
 ) {
     enum class InterpolationMode(
         val label: String,
@@ -38,6 +39,11 @@ data class ProcessingConfig(
             label = "Sıkıştır",
             shortLabel = "Sıkıştır",
             description = "FPS değiştirmeden sadece çözünürlük ve kaliteyle yeniden kodlar."
+        ),
+        UPSCALE(
+            label = "Yükselt",
+            shortLabel = "Upscale",
+            description = "Videoyu daha yüksek çözünürlüğe çıkarır. Hızlı veya kaliteli algoritma seçenekleri sunar."
         )
     }
 
@@ -50,6 +56,23 @@ data class ProcessingConfig(
         LOW(26, "veryfast", "Düşük", "En hızlı export ve en küçük dosya boyutu."),
         MEDIUM(23, "medium", "Orta", "Kalite ve hız arasında dengeli seçim."),
         HIGH(20, "slow", "Yüksek", "Daha net görüntü ve daha büyük çıktı dosyası.")
+    }
+
+    enum class UpscaleQuality(
+        val label: String,
+        val description: String,
+        val scaleFlags: String
+    ) {
+        FAST(
+            label = "Hızlı",
+            description = "Bilinear ölçekleme. Düşük cihazlarda daha hızlı render alır.",
+            scaleFlags = "fast_bilinear"
+        ),
+        QUALITY(
+            label = "Kaliteli",
+            description = "Lanczos ölçekleme. Daha keskin kenarlar ve detay.",
+            scaleFlags = "lanczos"
+        )
     }
 
     enum class Rotation(

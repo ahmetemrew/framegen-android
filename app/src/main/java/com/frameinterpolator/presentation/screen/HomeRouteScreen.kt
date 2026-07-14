@@ -84,6 +84,8 @@ fun HomeRouteScreen(
     onSetReverse: (Boolean) -> Unit,
     onSetMute: (Boolean) -> Unit,
     onSetRotation: (ProcessingConfig.Rotation) -> Unit,
+    upscaleQuality: ProcessingConfig.UpscaleQuality,
+    onSetUpscaleQuality: (ProcessingConfig.UpscaleQuality) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
@@ -157,6 +159,14 @@ fun HomeRouteScreen(
                     selectedQuality = quality,
                     onQualityChanged = onSetQuality
                 )
+            }
+            if (interpolationMode == ProcessingConfig.InterpolationMode.UPSCALE) {
+                item {
+                    UpscaleQualityCard(
+                        selectedQuality = upscaleQuality,
+                        onQualityChanged = onSetUpscaleQuality
+                    )
+                }
             }
             item {
                 EditOptionsCard(
@@ -511,11 +521,51 @@ private fun ExportActionCard(
                 Icon(Icons.Default.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    if (interpolationMode == ProcessingConfig.InterpolationMode.AI) {
-                        if (outputFormat == ProcessingConfig.OutputFormat.GIF) "AI GIF oluştur" else "AI export başlat"
-                    } else {
-                        if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Hızlı GIF oluştur" else "Hızlı export başlat"
+                    when (interpolationMode) {
+                        ProcessingConfig.InterpolationMode.AI -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "AI GIF oluştur" else "AI export başlat"
+                        ProcessingConfig.InterpolationMode.UPSCALE -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Upscale GIF oluştur" else "Upscale başlat"
+                        else -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Hızlı GIF oluştur" else "Hızlı export başlat"
                     }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpscaleQualityCard(
+    selectedQuality: ProcessingConfig.UpscaleQuality,
+    onQualityChanged: (ProcessingConfig.UpscaleQuality) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Yükseltme algoritması", style = MaterialTheme.typography.titleLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProcessingConfig.UpscaleQuality.entries.forEach { quality ->
+                    FilterChip(
+                        selected = quality == selectedQuality,
+                        onClick = { onQualityChanged(quality) },
+                        label = { Text(quality.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            ) {
+                Text(
+                    text = selectedQuality.description,
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         }
