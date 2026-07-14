@@ -11,6 +11,7 @@ data class ProcessingConfig(
     val outputSize: OutputSize,
     val quality: QualityPreset,
     val interpolationMode: InterpolationMode = InterpolationMode.AI,
+    val outputFormat: OutputFormat = OutputFormat.MP4,
     val trimStartMs: Long = 0L,
     val trimEndMs: Long = -1L,
     val speed: Float = 1f,
@@ -43,5 +44,14 @@ data class ProcessingConfig(
         LOW(26, "veryfast", "Düşük", "En hızlı export ve en küçük dosya boyutu."),
         MEDIUM(23, "medium", "Orta", "Kalite ve hız arasında dengeli seçim."),
         HIGH(20, "slow", "Yüksek", "Daha net görüntü ve daha büyük çıktı dosyası.")
+    }
+
+    enum class OutputFormat(
+        val extension: String,
+        val mimeType: String,
+        val label: String
+    ) {
+        MP4("mp4", "video/mp4", "MP4 Video"),
+        GIF("gif", "image/gif", "Animasyon GIF")
     }
 }

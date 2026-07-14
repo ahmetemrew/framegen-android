@@ -69,6 +69,7 @@ fun MainScreen(
     val quality by viewModel.quality.collectAsState()
     val interpolationMode by viewModel.interpolationMode.collectAsState()
     val selectedPreset by viewModel.selectedPreset.collectAsState()
+    val outputFormat by viewModel.outputFormat.collectAsState()
     val trimStartMs by viewModel.trimStartMs.collectAsState()
     val trimEndMs by viewModel.trimEndMs.collectAsState()
     val speed by viewModel.speed.collectAsState()
@@ -196,6 +197,7 @@ fun MainScreen(
                         quality = quality,
                         interpolationMode = interpolationMode,
                         selectedPreset = selectedPreset,
+                        outputFormat = outputFormat,
                         trimStartMs = trimStartMs,
                         trimEndMs = trimEndMs,
                         speed = speed,
@@ -215,6 +217,7 @@ fun MainScreen(
                         validateCustomFps = viewModel::validateCustomTargetFps,
                         onSetOutputSize = viewModel::setOutputSize,
                         onSetQuality = viewModel::setQuality,
+                        onSetOutputFormat = viewModel::setOutputFormat,
                         onTrimChange = { start, end ->
                             viewModel.setTrimStartMs(start)
                             viewModel.setTrimEndMs(end)

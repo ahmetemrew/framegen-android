@@ -68,6 +68,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _quality = MutableStateFlow(ProcessingConfig.QualityPreset.MEDIUM)
     val quality: StateFlow<ProcessingConfig.QualityPreset> = _quality.asStateFlow()
 
+    private val _outputFormat = MutableStateFlow(ProcessingConfig.OutputFormat.MP4)
+    val outputFormat: StateFlow<ProcessingConfig.OutputFormat> = _outputFormat.asStateFlow()
+
     private val _interpolationMode = MutableStateFlow(ProcessingConfig.InterpolationMode.AI)
     val interpolationMode: StateFlow<ProcessingConfig.InterpolationMode> = _interpolationMode.asStateFlow()
 
@@ -197,6 +200,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setInterpolationMode(mode: ProcessingConfig.InterpolationMode) {
         _interpolationMode.value = mode
+    }
+
+    fun setOutputFormat(format: ProcessingConfig.OutputFormat) {
+        _outputFormat.value = format
     }
 
     fun setTrimStartMs(value: Long) {
@@ -366,6 +373,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _outputSize.value = getAvailableOutputSizes().firstOrNull()
             _quality.value = _preferences.value.defaultQuality
             _interpolationMode.value = ProcessingConfig.InterpolationMode.AI
+            _outputFormat.value = ProcessingConfig.OutputFormat.MP4
             _trimStartMs.value = 0L
             _trimEndMs.value = -1L
             _speed.value = 1f
@@ -385,6 +393,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             outputSize = _outputSize.value ?: fallbackSize,
             quality = _quality.value,
             interpolationMode = _interpolationMode.value,
+            outputFormat = _outputFormat.value,
             trimStartMs = _trimStartMs.value,
             trimEndMs = _trimEndMs.value,
             speed = _speed.value,

@@ -85,9 +85,10 @@ class VideoExportPipeline(
                 targetFps = config.targetFps,
                 outputSize = config.outputSize,
                 interpolationMode = config.interpolationMode,
+                outputFormat = config.outputFormat,
                 timestampMillis = System.currentTimeMillis()
             )
-            val outputUri = publishToMediaStore(tempOutputFile, displayName)
+            val outputUri = publishToMediaStore(tempOutputFile, displayName, config.outputFormat.mimeType)
             ExportResult(outputUri, displayName)
         } finally {
             inputFile.delete()
@@ -177,9 +178,10 @@ class VideoExportPipeline(
                 targetFps = config.targetFps,
                 outputSize = config.outputSize,
                 interpolationMode = config.interpolationMode,
+                outputFormat = config.outputFormat,
                 timestampMillis = System.currentTimeMillis()
             )
-            val outputUri = publishToMediaStore(tempOutputFile, displayName)
+            val outputUri = publishToMediaStore(tempOutputFile, displayName, config.outputFormat.mimeType)
             ExportResult(outputUri, displayName)
         } finally {
             rifeProcessor.destroy()
@@ -329,11 +331,18 @@ class VideoExportPipeline(
         val inputPattern = File(outputFramesDir, "frame_%08d.jpg").absolutePath
         val effectiveFps = config.targetFps * config.speed.coerceAtLeast(0.25f)
 
+        if (config.outputFormat == ProcessingConfig.OutputFormat.GIF) {
+            encodeAiGif(
+                inputPattern = inputPattern,
+                effectiveFps = effectiveFps,
+                tempOutputFile = tempOutputFile
+            )
+            return
+        }
+
         val audioArgs = when {
             config.mute -> listOf("-an")
             config.speed != 1f -> {
-                // Speed değişikliği varsa sesi aynı oranda hızlandır/yavaşlat.
-                // atempo 0.5-2.0 aralığında çalışır, zincirleme gerekir.
                 val tempo = 1f / config.speed.coerceAtLeast(0.25f)
                 val chain = buildAtempoChain(tempo)
                 listOf(
@@ -370,6 +379,26 @@ class VideoExportPipeline(
 
         val session = FFmpegKit.execute(command.joinToString(" "))
         validateSession(session, "AI çıktı videosu kodlanamadı.")
+    }
+
+    private fun encodeAiGif(
+        inputPattern: String,
+        effectiveFps: Float,
+        tempOutputFile: File
+    ) {
+        val command = listOf(
+            "-y",
+            "-framerate", effectiveFps.toString(),
+            "-i", quote(inputPattern),
+            "-vf", quote(
+                "split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer"
+            ),
+            "-loop", "0",
+            quote(tempOutputFile.absolutePath)
+        ).joinToString(" ")
+
+        val session = FFmpegKit.execute(command)
+        validateSession(session, "AI GIF oluşturulamadı.")
     }
 
     private fun buildAtempoChain(tempo: Float): String {
@@ -464,17 +493,23 @@ class VideoExportPipeline(
         }
     }
 
-    private fun publishToMediaStore(tempOutput: File, displayName: String): Uri {
+    private fun publishToMediaStore(tempOutput: File, displayName: String, mimeType: String): Uri {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-            put(MediaStore.MediaColumns.MIME_TYPE, Constants.OUTPUT_MIME_TYPE)
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 put(MediaStore.MediaColumns.RELATIVE_PATH, ExportCommandBuilder.outputRelativePath())
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
         }
 
-        val uri = context.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+        val collection = if (mimeType.startsWith("image/")) {
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        } else {
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        }
+
+        val uri = context.contentResolver.insert(collection, values)
             ?: throw IllegalStateException("Galeri kaydı oluşturulamadı.")
 
         try {

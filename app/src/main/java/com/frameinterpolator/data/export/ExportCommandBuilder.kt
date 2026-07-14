@@ -34,6 +34,18 @@ object ExportCommandBuilder {
             request.sourceDurationMillis
         }
 
+        return when (request.config.outputFormat) {
+            ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
+            else -> buildMp4Command(request, filters, trimStartMs, trimEndMs)
+        }
+    }
+
+    private fun buildMp4Command(
+        request: ExportRequest,
+        filters: List<String>,
+        trimStartMs: Long,
+        trimEndMs: Long
+    ): String {
         val command = mutableListOf(
             "-y",
             "-ss", (trimStartMs / 1000.0).toString(),
@@ -65,11 +77,35 @@ object ExportCommandBuilder {
         return command.joinToString(" ")
     }
 
+    private fun buildGifCommand(
+        request: ExportRequest,
+        filters: List<String>,
+        trimStartMs: Long,
+        trimEndMs: Long
+    ): String {
+        val gifFilters = filters.toMutableList()
+        // Optimize palette and scale down if very large to keep GIF size reasonable
+        gifFilters += "split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer"
+
+        val command = mutableListOf(
+            "-y",
+            "-ss", (trimStartMs / 1000.0).toString(),
+            "-to", (trimEndMs / 1000.0).toString(),
+            "-i", quote(request.inputPath),
+            "-vf", quote(gifFilters.joinToString(",")),
+            "-loop", "0"
+        )
+
+        command += quote(request.outputPath)
+        return command.joinToString(" ")
+    }
+
     fun createOutputDisplayName(
         sourceName: String,
         targetFps: Int,
         outputSize: OutputSize,
         interpolationMode: ProcessingConfig.InterpolationMode,
+        outputFormat: ProcessingConfig.OutputFormat,
         timestampMillis: Long
     ): String {
         val baseName = sourceName.substringBeforeLast('.')
@@ -77,7 +113,7 @@ object ExportCommandBuilder {
             .trim('_')
             .ifEmpty { "frameforge" }
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(timestampMillis))
-        return "${baseName}_${interpolationMode.shortLabel.lowercase(Locale.US)}_${targetFps}fps_${outputSize.label.lowercase(Locale.US)}_${timestamp}.mp4"
+        return "${baseName}_${interpolationMode.shortLabel.lowercase(Locale.US)}_${targetFps}fps_${outputSize.label.lowercase(Locale.US)}_${timestamp}.${outputFormat.extension}"
     }
 
     fun outputRelativePath(): String = Constants.OUTPUT_DIRECTORY

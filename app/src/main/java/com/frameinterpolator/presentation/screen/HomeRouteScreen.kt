@@ -58,6 +58,7 @@ fun HomeRouteScreen(
     quality: ProcessingConfig.QualityPreset,
     interpolationMode: ProcessingConfig.InterpolationMode,
     selectedPreset: BuiltInPreset?,
+    outputFormat: ProcessingConfig.OutputFormat,
     trimStartMs: Long,
     trimEndMs: Long,
     speed: Float,
@@ -75,6 +76,7 @@ fun HomeRouteScreen(
     validateCustomFps: (String) -> String?,
     onSetOutputSize: (OutputSize) -> Unit,
     onSetQuality: (ProcessingConfig.QualityPreset) -> Unit,
+    onSetOutputFormat: (ProcessingConfig.OutputFormat) -> Unit,
     onTrimChange: (Long, Long) -> Unit,
     onSetSpeed: (Float) -> Unit,
     onSetReverse: (Boolean) -> Unit,
@@ -133,6 +135,12 @@ fun HomeRouteScreen(
                 )
             }
             item {
+                OutputFormatCard(
+                    selectedFormat = outputFormat,
+                    onFormatSelected = onSetOutputFormat
+                )
+            }
+            item {
                 ResolutionCard(
                     sourceWidth = metadata.width,
                     sourceHeight = metadata.height,
@@ -169,6 +177,7 @@ fun HomeRouteScreen(
                 outputLabel = outputLabel,
                 qualityLabel = quality.label,
                 interpolationMode = interpolationMode,
+                outputFormat = outputFormat,
                 presetTitle = selectedPreset?.title,
                 estimateLabel = estimateLabel,
                 enabled = exportEnabled,
@@ -376,11 +385,55 @@ private fun ModeSelectorCard(
 }
 
 @Composable
+private fun OutputFormatCard(
+    selectedFormat: ProcessingConfig.OutputFormat,
+    onFormatSelected: (ProcessingConfig.OutputFormat) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("4. Çıktı formatı", style = MaterialTheme.typography.titleLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProcessingConfig.OutputFormat.entries.forEach { format ->
+                    FilterChip(
+                        selected = format == selectedFormat,
+                        onClick = { onFormatSelected(format) },
+                        label = { Text(format.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            ) {
+                Text(
+                    text = when (selectedFormat) {
+                        ProcessingConfig.OutputFormat.MP4 -> "Standart video dosyası. Ses ve yüksek kalite desteği sunar."
+                        ProcessingConfig.OutputFormat.GIF -> "Animasyonlu GIF. Sessizdir ve sosyal medya paylaşımları için uygundur."
+                    },
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ExportActionCard(
     targetFps: Int?,
     outputLabel: String?,
     qualityLabel: String,
     interpolationMode: ProcessingConfig.InterpolationMode,
+    outputFormat: ProcessingConfig.OutputFormat,
     presetTitle: String?,
     estimateLabel: String?,
     enabled: Boolean,
@@ -444,9 +497,9 @@ private fun ExportActionCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     if (interpolationMode == ProcessingConfig.InterpolationMode.AI) {
-                        "AI export başlat"
+                        if (outputFormat == ProcessingConfig.OutputFormat.GIF) "AI GIF oluştur" else "AI export başlat"
                     } else {
-                        "Hızlı export başlat"
+                        if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Hızlı GIF oluştur" else "Hızlı export başlat"
                     }
                 )
             }
