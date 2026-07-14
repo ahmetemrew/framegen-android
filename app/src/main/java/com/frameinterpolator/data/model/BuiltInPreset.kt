@@ -39,5 +39,13 @@ enum class BuiltInPreset(
         preferredHeight = 720,
         preferredQuality = ProcessingConfig.QualityPreset.LOW,
         tag = "Hızlı"
+    ),
+    COMPACT(
+        title = "Sıkıştır",
+        description = "FPS değiştirmeden dosya boyutunu küçültmek veya çözünürlüğü ayarlamak için.",
+        preferredFps = 0,
+        preferredHeight = null,
+        preferredQuality = ProcessingConfig.QualityPreset.MEDIUM,
+        tag = "Kompakt"
     )
 }

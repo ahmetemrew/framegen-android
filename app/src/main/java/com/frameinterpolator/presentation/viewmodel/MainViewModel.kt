@@ -286,9 +286,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _selectedPreset.value = preset
         val metadata = _videoMetadata.value ?: return
         val resolved = presetRepository.resolvePreset(preset, metadata)
-        _targetFps.value = resolved.targetFps
         _outputSize.value = resolved.outputSize
         _quality.value = resolved.quality
+        if (preset == BuiltInPreset.COMPACT) {
+            _interpolationMode.value = ProcessingConfig.InterpolationMode.COMPRESS
+            _targetFps.value = metadata.fps.toInt()
+        } else {
+            _interpolationMode.value = ProcessingConfig.InterpolationMode.AI
+            _targetFps.value = resolved.targetFps
+        }
     }
 
     fun startProcessing() {
