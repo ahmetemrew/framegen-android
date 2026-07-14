@@ -35,6 +35,7 @@ object ExportCommandBuilder {
                 ) {
                     filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
                 }
+                appendRotationFilter(filters, request.config.rotation)
                 filters += "minterpolate=fps=${request.config.targetFps}"
 
                 when (request.config.outputFormat) {
@@ -43,6 +44,10 @@ object ExportCommandBuilder {
                 }
             }
         }
+    }
+
+    private fun appendRotationFilter(filters: MutableList<String>, rotation: ProcessingConfig.Rotation) {
+        rotation.transpose?.let { filters += it }
     }
 
     private fun buildCompressCommand(
@@ -56,6 +61,7 @@ object ExportCommandBuilder {
         ) {
             filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
         }
+        appendRotationFilter(filters, request.config.rotation)
 
         val command = mutableListOf(
             "-y",

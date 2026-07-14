@@ -16,7 +16,8 @@ data class ProcessingConfig(
     val trimEndMs: Long = -1L,
     val speed: Float = 1f,
     val reverse: Boolean = false,
-    val mute: Boolean = false
+    val mute: Boolean = false,
+    val rotation: Rotation = Rotation.NONE
 ) {
     enum class InterpolationMode(
         val label: String,
@@ -49,6 +50,17 @@ data class ProcessingConfig(
         LOW(26, "veryfast", "Düşük", "En hızlı export ve en küçük dosya boyutu."),
         MEDIUM(23, "medium", "Orta", "Kalite ve hız arasında dengeli seçim."),
         HIGH(20, "slow", "Yüksek", "Daha net görüntü ve daha büyük çıktı dosyası.")
+    }
+
+    enum class Rotation(
+        val degrees: Int,
+        val label: String,
+        val transpose: String?
+    ) {
+        NONE(0, "Yok", null),
+        CLOCKWISE_90(90, "Saat 90°", "transpose=1"),
+        CLOCKWISE_180(180, "180°", "transpose=2,transpose=2"),
+        COUNTER_CLOCKWISE_90(270, "Saat yönü tersi 90°", "transpose=2")
     }
 
     enum class OutputFormat(

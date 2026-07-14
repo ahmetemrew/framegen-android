@@ -77,6 +77,7 @@ fun MainScreen(
     val speed by viewModel.speed.collectAsState()
     val reverse by viewModel.reverse.collectAsState()
     val mute by viewModel.mute.collectAsState()
+    val rotation by viewModel.rotation.collectAsState()
 
     fun openVideo(uri: Uri) {
         context.startActivity(
@@ -211,6 +212,7 @@ fun MainScreen(
                         speed = speed,
                         reverse = reverse,
                         mute = mute,
+                        rotation = rotation,
                         estimateLabel = viewModel.currentEstimate()?.let {
                             "${Formatters.formatFileSize(it.estimatedSizeBytes)} • yaklaşık ${Formatters.formatDuration(it.estimatedDurationMillis)}"
                         },
@@ -233,6 +235,7 @@ fun MainScreen(
                         onSetSpeed = viewModel::setSpeed,
                         onSetReverse = viewModel::setReverse,
                         onSetMute = viewModel::setMute,
+                        onSetRotation = viewModel::setRotation,
                         onStartProcessing = viewModel::startProcessing,
                         onCancelProcessing = viewModel::cancelProcessing,
                         onDismissProcessing = viewModel::resetProcessing,

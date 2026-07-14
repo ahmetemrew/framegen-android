@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.util.Formatters
 
 private val speedPresets = listOf(0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 4f)
@@ -33,10 +34,13 @@ fun EditOptionsCard(
     speed: Float,
     reverse: Boolean,
     mute: Boolean,
+    rotation: ProcessingConfig.Rotation,
+    rotationEnabled: Boolean,
     onTrimChange: (Long, Long) -> Unit,
     onSpeedChange: (Float) -> Unit,
     onReverseChange: (Boolean) -> Unit,
     onMuteChange: (Boolean) -> Unit,
+    onRotationChange: (ProcessingConfig.Rotation) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val duration = durationMillis.coerceAtLeast(1)
@@ -102,6 +106,37 @@ fun EditOptionsCard(
                 }
                 Text(
                     text = "1x dışında bir değer seçilirse ses de aynı oranda hızlandırılır/yavaşlatılır.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            HorizontalDivider()
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Döndür", style = MaterialTheme.typography.bodyLarge)
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    items(ProcessingConfig.Rotation.entries) { option ->
+                        FilterChip(
+                            selected = rotation == option,
+                            onClick = { if (rotationEnabled) onRotationChange(option) },
+                            label = { Text(option.label) },
+                            enabled = rotationEnabled,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        )
+                    }
+                }
+                Text(
+                    text = if (rotationEnabled) {
+                        "Videoyu istediğin yöne döndür."
+                    } else {
+                        "Döndürme sadece Hızlı ve Sıkıştır modlarında kullanılabilir."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

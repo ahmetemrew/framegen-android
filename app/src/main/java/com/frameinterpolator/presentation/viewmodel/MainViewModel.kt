@@ -89,6 +89,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _mute = MutableStateFlow(false)
     val mute: StateFlow<Boolean> = _mute.asStateFlow()
 
+    private val _rotation = MutableStateFlow(ProcessingConfig.Rotation.NONE)
+    val rotation: StateFlow<ProcessingConfig.Rotation> = _rotation.asStateFlow()
+
     private val _selectedPreset = MutableStateFlow<BuiltInPreset?>(null)
     val selectedPreset: StateFlow<BuiltInPreset?> = _selectedPreset.asStateFlow()
 
@@ -209,6 +212,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setInterpolationMode(mode: ProcessingConfig.InterpolationMode) {
         _interpolationMode.value = mode
+        if (mode == ProcessingConfig.InterpolationMode.AI) {
+            _rotation.value = ProcessingConfig.Rotation.NONE
+        }
         if (mode == ProcessingConfig.InterpolationMode.COMPRESS) {
             _targetFps.value = _videoMetadata.value?.fps?.toInt()
         } else if (_targetFps.value == null) {
@@ -246,6 +252,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setMute(enabled: Boolean) {
         _mute.value = enabled
+    }
+
+    fun setRotation(rotation: ProcessingConfig.Rotation) {
+        _rotation.value = rotation
     }
 
     fun validateCustomTargetFps(input: String): String? {
@@ -415,6 +425,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _speed.value = 1f
             _reverse.value = false
             _mute.value = false
+            _rotation.value = ProcessingConfig.Rotation.NONE
         }
     }
 
@@ -434,7 +445,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             trimEndMs = _trimEndMs.value,
             speed = _speed.value,
             reverse = _reverse.value,
-            mute = _mute.value
+            mute = _mute.value,
+            rotation = _rotation.value
         )
     }
 }
