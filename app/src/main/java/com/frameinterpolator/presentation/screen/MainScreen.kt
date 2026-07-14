@@ -137,7 +137,7 @@ fun MainScreen(
                 ),
                 title = {
                     Column {
-                        Text("FrameForge")
+                        Text("frameGEN")
                         Text(
                             text = "AI destekli video akıcılık stüdyosu",
                             style = MaterialTheme.typography.labelMedium,

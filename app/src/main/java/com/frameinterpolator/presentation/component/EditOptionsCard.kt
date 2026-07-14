@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -83,11 +85,11 @@ fun EditOptionsCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Hız", style = MaterialTheme.typography.bodyLarge)
-                Row(
+                LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    speedPresets.forEach { preset ->
+                    items(speedPresets) { preset ->
                         FilterChip(
                             selected = speed == preset,
                             onClick = { onSpeedChange(preset) },
