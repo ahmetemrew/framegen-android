@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.TopLevelDestination
 import com.frameinterpolator.presentation.viewmodel.MainViewModel
 import com.frameinterpolator.util.Formatters
@@ -76,6 +78,34 @@ fun MainScreen(
     val reverse by viewModel.reverse.collectAsState()
     val mute by viewModel.mute.collectAsState()
 
+    fun openVideo(uri: Uri) {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "video/*")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        )
+    }
+
+    fun shareVideo(uri: Uri) {
+        context.startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "video/mp4"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                },
+                "Videoyu paylaş"
+            )
+        )
+    }
+
+    LaunchedEffect(processingState, preferences.autoShareOnComplete) {
+        if (preferences.autoShareOnComplete && processingState is ProcessingState.Success) {
+            shareVideo((processingState as ProcessingState.Success).outputUri)
+        }
+    }
+
     val singlePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -103,28 +133,6 @@ fun MainScreen(
 
     fun selectMultiple() {
         multiPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
-    }
-
-    fun openVideo(uri: Uri) {
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "video/*")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-        )
-    }
-
-    fun shareVideo(uri: Uri) {
-        context.startActivity(
-            Intent.createChooser(
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "video/mp4"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                },
-                "Videoyu paylaş"
-            )
-        )
     }
 
     Scaffold(
@@ -270,7 +278,8 @@ fun MainScreen(
                         onRememberSelectionsChanged = viewModel::updateRememberSelections,
                         onDiagnosticsChanged = viewModel::updateDetailedDiagnostics,
                         onThemeModeChanged = viewModel::updateThemeMode,
-                        onDynamicColorsChanged = viewModel::updateDynamicColors
+                        onDynamicColorsChanged = viewModel::updateDynamicColors,
+                        onAutoShareChanged = viewModel::updateAutoShareOnComplete
                     )
                 }
             }

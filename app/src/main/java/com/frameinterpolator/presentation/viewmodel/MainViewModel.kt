@@ -362,6 +362,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateAutoShareOnComplete(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateAutoShareOnComplete(enabled)
+        }
+    }
+
     fun completeOnboarding() {
         viewModelScope.launch {
             preferencesRepository.updateHasSeenOnboarding(true)

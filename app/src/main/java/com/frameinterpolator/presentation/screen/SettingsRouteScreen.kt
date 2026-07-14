@@ -41,7 +41,8 @@ fun SettingsRouteScreen(
     onRememberSelectionsChanged: (Boolean) -> Unit,
     onDiagnosticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ThemeMode) -> Unit,
-    onDynamicColorsChanged: (Boolean) -> Unit
+    onDynamicColorsChanged: (Boolean) -> Unit,
+    onAutoShareChanged: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -93,6 +94,13 @@ fun SettingsRouteScreen(
             body = "Hata durumunda aşama ve FFmpeg kodunu görünür tutar.",
             checked = preferences.enableDetailedDiagnostics,
             onCheckedChange = onDiagnosticsChanged
+        )
+
+        SettingToggleCard(
+            title = "Tamamlandığında paylaş",
+            body = "Export bittiğinde otomatik olarak paylaşım menüsünü aç.",
+            checked = preferences.autoShareOnComplete,
+            onCheckedChange = onAutoShareChanged
         )
 
         Card(

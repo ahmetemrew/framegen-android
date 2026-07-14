@@ -41,9 +41,16 @@ class AppPreferencesRepository(
                     ?.let(ThemeMode::valueOf)
                     ?: AppPreferences().themeMode,
                 dynamicColors = prefs[DYNAMIC_COLORS_KEY] ?: false,
+                autoShareOnComplete = prefs[AUTO_SHARE_KEY] ?: false,
                 hasSeenOnboarding = prefs[HAS_SEEN_ONBOARDING_KEY] ?: false
             )
         }
+
+    suspend fun updateAutoShareOnComplete(enabled: Boolean) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[AUTO_SHARE_KEY] = enabled
+        }
+    }
 
     suspend fun updateDynamicColors(enabled: Boolean) {
         context.appPreferencesDataStore.edit { prefs ->
@@ -94,6 +101,7 @@ class AppPreferencesRepository(
         val DETAILED_DIAGNOSTICS_KEY = booleanPreferencesKey("enable_detailed_diagnostics")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLORS_KEY = booleanPreferencesKey("dynamic_colors")
+        val AUTO_SHARE_KEY = booleanPreferencesKey("auto_share_on_complete")
         val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")
     }
 }

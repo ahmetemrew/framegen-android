@@ -7,5 +7,6 @@ data class AppPreferences(
     val enableDetailedDiagnostics: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColors: Boolean = false,
+    val autoShareOnComplete: Boolean = false,
     val hasSeenOnboarding: Boolean = false
 )
