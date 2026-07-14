@@ -36,7 +36,8 @@ class ExportHistoryRepository(
             MediaStore.MediaColumns.WIDTH,
             MediaStore.MediaColumns.HEIGHT,
             MediaStore.MediaColumns.RELATIVE_PATH,
-            MediaStore.MediaColumns.DURATION
+            MediaStore.MediaColumns.DURATION,
+            MediaStore.MediaColumns.MIME_TYPE
         )
 
         val sortOrder = "${MediaStore.MediaColumns.DATE_ADDED} DESC"
@@ -55,6 +56,7 @@ class ExportHistoryRepository(
             val widthColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.WIDTH)
             val heightColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.HEIGHT)
             val pathColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
+            val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
 
             while (cursor.moveToNext() && history.size < limit) {
                 val relativePath = cursor.getString(pathColumn).orEmpty()
@@ -72,7 +74,8 @@ class ExportHistoryRepository(
                     height = cursor.getInt(heightColumn),
                     sizeBytes = cursor.getLong(sizeColumn),
                     durationMillis = if (isVideo) cursor.getLong(durationColumn) else 0L,
-                    dateAddedMillis = cursor.getLong(dateColumn) * 1000L
+                    dateAddedMillis = cursor.getLong(dateColumn) * 1000L,
+                    mimeType = cursor.getString(mimeColumn).orEmpty()
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.frameinterpolator.presentation.screen
 
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.frameinterpolator.data.model.ExportDiagnostics
 import com.frameinterpolator.data.model.ExportHistoryItem
@@ -50,6 +52,30 @@ fun ExportsRouteScreen(
     onOpenVideo: (Uri) -> Unit,
     onShareVideo: (Uri) -> Unit
 ) {
+    val context = LocalContext.current
+
+    fun openHistoryItem(uri: Uri, mimeType: String) {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, mimeType)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        )
+    }
+
+    fun shareHistoryItem(uri: Uri, mimeType: String) {
+        context.startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                },
+                if (mimeType.startsWith("image/")) "GIF'i paylaş" else "Videoyu paylaş"
+            )
+        )
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
@@ -97,10 +123,11 @@ fun ExportsRouteScreen(
             }
         }
         items(history) { export ->
+            val mimeType = if (export.isGif) "image/gif" else "video/mp4"
             ExportHistoryCard(
                 item = export,
-                onOpenVideo = onOpenVideo,
-                onShareVideo = onShareVideo,
+                onOpenVideo = { openHistoryItem(export.uri, mimeType) },
+                onShareVideo = { shareHistoryItem(export.uri, mimeType) },
                 onDelete = { onDeleteHistoryItem(export.uri) }
             )
         }
