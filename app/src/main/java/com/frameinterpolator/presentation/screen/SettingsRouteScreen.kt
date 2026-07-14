@@ -40,7 +40,8 @@ fun SettingsRouteScreen(
     onNotifyChanged: (Boolean) -> Unit,
     onRememberSelectionsChanged: (Boolean) -> Unit,
     onDiagnosticsChanged: (Boolean) -> Unit,
-    onThemeModeChanged: (ThemeMode) -> Unit
+    onThemeModeChanged: (ThemeMode) -> Unit,
+    onDynamicColorsChanged: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -120,6 +121,31 @@ fun SettingsRouteScreen(
                             }
                         )
                     }
+                }
+
+                val supportsDynamic = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Material You renkleri", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = if (supportsDynamic) {
+                                "Sistem duvar kağıdı renklerine göre tema oluştur."
+                            } else {
+                                "Android 12+ gerektirir."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = preferences.dynamicColors,
+                        onCheckedChange = onDynamicColorsChanged,
+                        enabled = supportsDynamic
+                    )
                 }
             }
         }

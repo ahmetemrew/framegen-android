@@ -346,6 +346,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateDynamicColors(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateDynamicColors(enabled)
+        }
+    }
+
     fun completeOnboarding() {
         viewModelScope.launch {
             preferencesRepository.updateHasSeenOnboarding(true)

@@ -40,9 +40,16 @@ class AppPreferencesRepository(
                 themeMode = prefs[THEME_MODE_KEY]
                     ?.let(ThemeMode::valueOf)
                     ?: AppPreferences().themeMode,
+                dynamicColors = prefs[DYNAMIC_COLORS_KEY] ?: false,
                 hasSeenOnboarding = prefs[HAS_SEEN_ONBOARDING_KEY] ?: false
             )
         }
+
+    suspend fun updateDynamicColors(enabled: Boolean) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[DYNAMIC_COLORS_KEY] = enabled
+        }
+    }
 
     suspend fun updateDefaultQuality(quality: ProcessingConfig.QualityPreset) {
         context.appPreferencesDataStore.edit { prefs ->
@@ -86,6 +93,7 @@ class AppPreferencesRepository(
         val REMEMBER_LAST_SELECTIONS_KEY = booleanPreferencesKey("remember_last_selections")
         val DETAILED_DIAGNOSTICS_KEY = booleanPreferencesKey("enable_detailed_diagnostics")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
+        val DYNAMIC_COLORS_KEY = booleanPreferencesKey("dynamic_colors")
         val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")
     }
 }

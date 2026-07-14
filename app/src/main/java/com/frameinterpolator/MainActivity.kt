@@ -37,7 +37,10 @@ class MainActivity : ComponentActivity() {
                 showOnboarding = !preferences.hasSeenOnboarding
             }
 
-            FrameInterpolatorTheme(themeMode = preferences.themeMode) {
+            FrameInterpolatorTheme(
+                themeMode = preferences.themeMode,
+                dynamicColor = preferences.dynamicColors
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {

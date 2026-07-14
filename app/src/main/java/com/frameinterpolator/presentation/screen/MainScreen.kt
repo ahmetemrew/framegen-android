@@ -269,7 +269,8 @@ fun MainScreen(
                         onNotifyChanged = viewModel::updateNotifyOnCompletion,
                         onRememberSelectionsChanged = viewModel::updateRememberSelections,
                         onDiagnosticsChanged = viewModel::updateDetailedDiagnostics,
-                        onThemeModeChanged = viewModel::updateThemeMode
+                        onThemeModeChanged = viewModel::updateThemeMode,
+                        onDynamicColorsChanged = viewModel::updateDynamicColors
                     )
                 }
             }
