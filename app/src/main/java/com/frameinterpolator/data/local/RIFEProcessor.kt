@@ -31,6 +31,14 @@ class RIFEProcessor(
         return nativeInterpolate(firstFrame, secondFrame, timestep)
     }
 
+    fun isModelAvailable(): Boolean {
+        return try {
+            assetManager.list("models")?.any { it.endsWith(".bin") || it.endsWith(".param") } == true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun version(): String = nativeGetVersion()
 
     fun destroy() = synchronized(this) {

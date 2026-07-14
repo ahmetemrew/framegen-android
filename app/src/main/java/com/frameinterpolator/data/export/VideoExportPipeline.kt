@@ -103,6 +103,21 @@ class VideoExportPipeline(
         config: ProcessingConfig,
         onProgress: (ProcessingState) -> Unit
     ): ExportResult {
+        if (!rifeProcessor.isModelAvailable()) {
+            onProgress(
+                ProcessingState.Running(
+                    progress = 0.05f,
+                    stageLabel = "AI modeli bulunamadı, hızlı moda düşülüyor",
+                    etaMillis = null
+                )
+            )
+            return exportClassic(
+                metadata,
+                config.copy(interpolationMode = ProcessingConfig.InterpolationMode.CLASSIC),
+                onProgress
+            )
+        }
+
         val workDir = File(context.cacheDir, "ai_export_${System.currentTimeMillis()}").apply { mkdirs() }
         val inputFile = File(workDir, "source_${metadata.name}")
         val tempOutputFile = File(workDir, "output_ai.mp4")
@@ -135,7 +150,18 @@ class VideoExportPipeline(
 
             onProgress(ProcessingState.Running(0.08f, "AI modeli hazırlanıyor", null))
             if (!rifeProcessor.ensureInitialized()) {
-                throw ExportFailedException("Yapay zeka modeli başlatılamadı.", null)
+                onProgress(
+                    ProcessingState.Running(
+                        progress = 0.08f,
+                        stageLabel = "AI modeli başlatılamadı, hızlı moda düşülüyor",
+                        etaMillis = null
+                    )
+                )
+                return exportClassic(
+                    metadata,
+                    config.copy(interpolationMode = ProcessingConfig.InterpolationMode.CLASSIC),
+                    onProgress
+                )
             }
 
             onProgress(ProcessingState.Running(0.12f, "Kaynak kareler çıkarılıyor", null))
