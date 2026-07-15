@@ -17,8 +17,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CropRotate
 import androidx.compose.material.icons.filled.Hd
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -52,12 +54,22 @@ fun OnboardingScreen(
         OnboardingPage(
             icon = Icons.Default.AutoAwesome,
             title = "Videolarınızı akıcı hale getirin",
-            body = "Yapay zeka destekli ara kare üretimi ile 30 FPS videoları 60 veya 120 FPS'ye yükseltin."
+            body = "AI (RIFE) veya hızlı FFmpeg minterpolate ile 30 FPS videoları 60/120 FPS'ye yükseltin."
         ),
         OnboardingPage(
             icon = Icons.Default.Hd,
             title = "Çözünürlüğü artırın",
-            body = "360p ve 720p gibi düşük çözünürlüklü videoları 1080p, 1440p hatta 4K'ya kadar çıkarın."
+            body = "360p ve 720p gibi düşük çözünürlükleri 1080p, 1440p hatta 4K'ya kadar hızlı veya kaliteli algoritmayla çıkarın."
+        ),
+        OnboardingPage(
+            icon = Icons.Default.CropRotate,
+            title = "Düzenleme araçları",
+            body = "Kırpma, hız değiştirme, döndürme, yatay/dikey çevirme ve sessiz export seçenekleri tam kontrol sağlar."
+        ),
+        OnboardingPage(
+            icon = Icons.Default.Speed,
+            title = "Sıkıştır veya hızlı işle",
+            body = "FPS değiştirmeden sadece kalite ve çözünürlükle yeniden kodlayarak dosya boyutunu küçült."
         ),
         OnboardingPage(
             icon = Icons.Default.Security,
