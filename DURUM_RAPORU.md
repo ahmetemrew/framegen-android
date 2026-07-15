@@ -1,7 +1,7 @@
 # frameGEN - Durum Raporu
 
 **Tarih:** 2026-07-15  
-**Saat:** 08:11  
+**Saat:** 08:14  
 **Çalışma dizini:** `C:\Users\yavuz\Desktop\rastgele\frameGEN`
 
 ## Bu Oturumda Tamamlananlar
@@ -36,9 +36,15 @@ Son çalışma döngüsünde aşağıdaki özellikler eklendi, debug build ile d
 - AI modunda çıktı formatı sabit MP4'tü.
 - Artık MOV (libx264) ve WebM (libvpx-vp9 + libopus) seçilebilir.
 
+### 6. Süper Yavaş (Slow Motion) Modu
+- Yeni `ProcessingConfig.InterpolationMode.SLOW_MOTION` modu eklendi.
+- AI ile ara kare üreterek videoyu 4x yavaşlatır (hedef FPS = kaynak FPS × 4, max 240).
+- Mevcut AI pipeline'ını kullanır; tüm AI filtre/ses işlemleri bu modda da geçerlidir.
+- Mod seçim kartında "Süper Yavaş" olarak görünür.
+
 ## Debug Build Durumu
 
-Son başarılı debug build: **BUILD SUCCESSFUL** (19s).  
+Son başarılı debug build: **BUILD SUCCESSFUL** (31s).  
 Kullanılan komut:
 
 ```bash
@@ -55,6 +61,8 @@ c74d130 feat: ses normalize (loudnorm) ve video filtreleri (parlaklik/kontrast/d
 7a08a1d fix(ai): AI modunda da video filtreleri, text overlay, dondurme/aynalama, ses normalize ve hiz ayari uygulanir
 ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
 456b1df fix(ai): AI modunda MOV ve WebM cikti formatlari destegi ekle
+5008ec1 docs: DURUM_RAPORU.md ekle
+5494b85 feat(ai): Süper Yavaş (Slow Motion) modu ekle - AI ile 4x yavas cekim
 ```
 
 ## Bilinen Sınırlamalar ve Notlar
