@@ -1,7 +1,7 @@
 # frameGEN - Durum Raporu
 
 **Tarih:** 2026-07-15  
-**Saat:** 08:14  
+**Saat:** 08:16  
 **Çalışma dizini:** `C:\Users\yavuz\Desktop\rastgele\frameGEN`
 
 ## Bu Oturumda Tamamlananlar
@@ -41,10 +41,11 @@ Son çalışma döngüsünde aşağıdaki özellikler eklendi, debug build ile d
 - AI ile ara kare üreterek videoyu 4x yavaşlatır (hedef FPS = kaynak FPS × 4, max 240).
 - Mevcut AI pipeline'ını kullanır; tüm AI filtre/ses işlemleri bu modda da geçerlidir.
 - Mod seçim kartında "Süper Yavaş" olarak görünür.
+- Slow motion modunda hedef FPS ve hız kontrolleri otomatik/kilitli olarak ayarlanır; kullanıcı bu değerleri değiştiremez.
 
 ## Debug Build Durumu
 
-Son başarılı debug build: **BUILD SUCCESSFUL** (31s).  
+Son başarılı debug build: **BUILD SUCCESSFUL** (25s).  
 Kullanılan komut:
 
 ```bash
@@ -63,6 +64,7 @@ ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
 456b1df fix(ai): AI modunda MOV ve WebM cikti formatlari destegi ekle
 5008ec1 docs: DURUM_RAPORU.md ekle
 5494b85 feat(ai): Süper Yavaş (Slow Motion) modu ekle - AI ile 4x yavas cekim
+02613f2 ux(slow-motion): Slow motion modunda FPS ve hiz kontrollerini kilitle
 ```
 
 ## Bilinen Sınırlamalar ve Notlar
