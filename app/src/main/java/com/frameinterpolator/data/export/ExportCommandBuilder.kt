@@ -236,11 +236,17 @@ object ExportCommandBuilder {
             command += quote(filters.joinToString(","))
         }
 
+        val isWebM = request.config.outputFormat == ProcessingConfig.OutputFormat.WEBM
+        val videoCodec = if (isWebM) "libvpx-vp9" else "libx264"
+        val audioCodec = if (isWebM) "libopus" else "aac"
+        val audioBitrate = if (isWebM) "128k" else "192k"
+        val pixFmt = if (isWebM) "yuv420p" else "yuv420p"
+
         command += listOf(
-            "-c:v", "libx264",
+            "-c:v", videoCodec,
             "-preset", request.config.quality.preset,
             "-crf", request.config.quality.crf.toString(),
-            "-pix_fmt", "yuv420p"
+            "-pix_fmt", pixFmt
         )
 
         if (request.config.mute) {
@@ -257,18 +263,18 @@ object ExportCommandBuilder {
                 audioFilters += buildAtempoChain(1f / request.config.speed.coerceAtLeast(0.25f))
             }
 
-            command += listOf("-map", "1:a?", "-c:a", "aac", "-b:a", "192k")
+            command += listOf("-map", "1:a?", "-c:a", audioCodec, "-b:a", audioBitrate)
             if (audioFilters.isNotEmpty()) {
                 command += "-af"
                 command += quote(audioFilters.joinToString(","))
             }
         }
 
-        command += listOf(
-            "-shortest",
-            "-movflags", "+faststart",
-            quote(request.outputPath)
-        )
+        if (!isWebM) {
+            command += listOf("-movflags", "+faststart")
+        }
+
+        command += listOf("-shortest", quote(request.outputPath))
 
         return command.joinToString(" ")
     }
