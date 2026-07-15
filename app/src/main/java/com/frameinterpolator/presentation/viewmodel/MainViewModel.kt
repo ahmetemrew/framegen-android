@@ -93,6 +93,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _rotation = MutableStateFlow(ProcessingConfig.Rotation.NONE)
     val rotation: StateFlow<ProcessingConfig.Rotation> = _rotation.asStateFlow()
 
+    private val _flip = MutableStateFlow(ProcessingConfig.FlipMode.NONE)
+    val flip: StateFlow<ProcessingConfig.FlipMode> = _flip.asStateFlow()
+
     private val _upscaleQuality = MutableStateFlow(ProcessingConfig.UpscaleQuality.QUALITY)
     val upscaleQuality: StateFlow<ProcessingConfig.UpscaleQuality> = _upscaleQuality.asStateFlow()
 
@@ -275,6 +278,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setRotation(rotation: ProcessingConfig.Rotation) {
         _rotation.value = rotation
+    }
+
+    fun setFlip(flip: ProcessingConfig.FlipMode) {
+        _flip.value = flip
     }
 
     fun setUpscaleQuality(quality: ProcessingConfig.UpscaleQuality) {
@@ -486,6 +493,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _mute.value = false
             _rotation.value = ProcessingConfig.Rotation.NONE
             _upscaleQuality.value = ProcessingConfig.UpscaleQuality.QUALITY
+            _flip.value = ProcessingConfig.FlipMode.NONE
         }
     }
 
@@ -513,7 +521,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             reverse = _reverse.value,
             mute = _mute.value,
             rotation = _rotation.value,
-            upscaleQuality = _upscaleQuality.value
+            upscaleQuality = _upscaleQuality.value,
+            flip = _flip.value
         )
     }
 }

@@ -36,11 +36,13 @@ fun EditOptionsCard(
     mute: Boolean,
     rotation: ProcessingConfig.Rotation,
     rotationEnabled: Boolean,
+    flip: ProcessingConfig.FlipMode,
     onTrimChange: (Long, Long) -> Unit,
     onSpeedChange: (Float) -> Unit,
     onReverseChange: (Boolean) -> Unit,
     onMuteChange: (Boolean) -> Unit,
     onRotationChange: (ProcessingConfig.Rotation) -> Unit,
+    onFlipChange: (ProcessingConfig.FlipMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val duration = durationMillis.coerceAtLeast(1)
@@ -137,6 +139,32 @@ fun EditOptionsCard(
                     } else {
                         "Döndürme sadece Hızlı ve Sıkıştır modlarında kullanılabilir."
                     },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            HorizontalDivider()
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Çevir", style = MaterialTheme.typography.bodyLarge)
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    items(ProcessingConfig.FlipMode.entries) { option ->
+                        FilterChip(
+                            selected = flip == option,
+                            onClick = { onFlipChange(option) },
+                            label = { Text(option.label) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        )
+                    }
+                }
+                Text(
+                    text = "Videoyu yatay veya dikey olarak aynala.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

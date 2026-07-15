@@ -78,6 +78,7 @@ fun MainScreen(
     val reverse by viewModel.reverse.collectAsState()
     val mute by viewModel.mute.collectAsState()
     val rotation by viewModel.rotation.collectAsState()
+    val flip by viewModel.flip.collectAsState()
 
     val upscaleQuality by viewModel.upscaleQuality.collectAsState()
 
@@ -215,6 +216,8 @@ fun MainScreen(
                         reverse = reverse,
                         mute = mute,
                         rotation = rotation,
+                        flip = flip,
+                        onSetFlip = viewModel::setFlip,
                         upscaleQuality = upscaleQuality,
                         onSetUpscaleQuality = viewModel::setUpscaleQuality,
                         estimateLabel = viewModel.currentEstimate()?.let {

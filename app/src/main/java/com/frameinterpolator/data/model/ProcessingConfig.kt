@@ -18,8 +18,19 @@ data class ProcessingConfig(
     val reverse: Boolean = false,
     val mute: Boolean = false,
     val rotation: Rotation = Rotation.NONE,
-    val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY
+    val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY,
+    val flip: FlipMode = FlipMode.NONE
 ) {
+    enum class FlipMode(
+        val label: String,
+        val filter: String?
+    ) {
+        NONE("Yok", null),
+        HORIZONTAL("Yatay", "hflip"),
+        VERTICAL("Dikey", "vflip"),
+        BOTH("Her ikisi", "hflip,vflip")
+    }
+
     enum class InterpolationMode(
         val label: String,
         val shortLabel: String,

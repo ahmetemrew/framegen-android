@@ -66,6 +66,7 @@ fun HomeRouteScreen(
     reverse: Boolean,
     mute: Boolean,
     rotation: ProcessingConfig.Rotation,
+    flip: ProcessingConfig.FlipMode,
     estimateLabel: String?,
     availableFps: List<Int>,
     availableSizes: List<OutputSize>,
@@ -84,6 +85,7 @@ fun HomeRouteScreen(
     onSetReverse: (Boolean) -> Unit,
     onSetMute: (Boolean) -> Unit,
     onSetRotation: (ProcessingConfig.Rotation) -> Unit,
+    onSetFlip: (ProcessingConfig.FlipMode) -> Unit,
     upscaleQuality: ProcessingConfig.UpscaleQuality,
     onSetUpscaleQuality: (ProcessingConfig.UpscaleQuality) -> Unit,
     onStartProcessing: () -> Unit,
@@ -181,11 +183,13 @@ fun HomeRouteScreen(
                     mute = mute,
                     rotation = rotation,
                     rotationEnabled = interpolationMode != ProcessingConfig.InterpolationMode.AI,
+                    flip = flip,
                     onTrimChange = onTrimChange,
                     onSpeedChange = onSetSpeed,
                     onReverseChange = onSetReverse,
                     onMuteChange = onSetMute,
-                    onRotationChange = onSetRotation
+                    onRotationChange = onSetRotation,
+                    onFlipChange = onSetFlip
                 )
             }
         }

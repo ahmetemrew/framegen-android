@@ -37,6 +37,7 @@ object ExportCommandBuilder {
                     filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
                 }
                 appendRotationFilter(filters, request.config.rotation)
+                appendFlipFilter(filters, request.config.flip)
                 filters += "minterpolate=fps=${request.config.targetFps}"
 
                 when (request.config.outputFormat) {
@@ -51,6 +52,10 @@ object ExportCommandBuilder {
         rotation.transpose?.let { filters += it }
     }
 
+    private fun appendFlipFilter(filters: MutableList<String>, flip: ProcessingConfig.FlipMode) {
+        flip.filter?.let { filters += it }
+    }
+
     private fun buildCompressCommand(
         request: ExportRequest,
         trimStartMs: Long,
@@ -63,6 +68,7 @@ object ExportCommandBuilder {
             filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
         }
         appendRotationFilter(filters, request.config.rotation)
+        appendFlipFilter(filters, request.config.flip)
 
         val command = mutableListOf(
             "-y",
@@ -108,6 +114,7 @@ object ExportCommandBuilder {
         val flags = request.config.upscaleQuality.scaleFlags
         filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=$flags"
         appendRotationFilter(filters, request.config.rotation)
+        appendFlipFilter(filters, request.config.flip)
 
         return when (request.config.outputFormat) {
             ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
