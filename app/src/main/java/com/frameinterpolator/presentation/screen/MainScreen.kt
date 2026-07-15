@@ -80,6 +80,7 @@ fun MainScreen(
     val reverse by viewModel.reverse.collectAsState()
     val mute by viewModel.mute.collectAsState()
     val normalizeAudio by viewModel.normalizeAudio.collectAsState()
+    val noiseReduction by viewModel.noiseReduction.collectAsState()
     val rotation by viewModel.rotation.collectAsState()
     val flip by viewModel.flip.collectAsState()
 
@@ -242,6 +243,7 @@ fun MainScreen(
                         reverse = reverse,
                         mute = mute,
                         normalizeAudio = normalizeAudio,
+                        noiseReduction = noiseReduction,
                         rotation = rotation,
                         flip = flip,
                         onSetFlip = viewModel::setFlip,
@@ -276,6 +278,7 @@ fun MainScreen(
                         onSetReverse = viewModel::setReverse,
                         onSetMute = viewModel::setMute,
                         onSetNormalizeAudio = viewModel::setNormalizeAudio,
+                        onSetNoiseReduction = viewModel::setNoiseReduction,
                         onSetRotation = viewModel::setRotation,
                         onStartProcessing = viewModel::startProcessing,
                         onCancelProcessing = viewModel::cancelProcessing,

@@ -35,6 +35,7 @@ fun EditOptionsCard(
     reverse: Boolean,
     mute: Boolean,
     normalizeAudio: Boolean,
+    noiseReduction: Boolean,
     rotation: ProcessingConfig.Rotation,
     rotationEnabled: Boolean,
     flip: ProcessingConfig.FlipMode,
@@ -44,6 +45,7 @@ fun EditOptionsCard(
     onReverseChange: (Boolean) -> Unit,
     onMuteChange: (Boolean) -> Unit,
     onNormalizeAudioChange: (Boolean) -> Unit,
+    onNoiseReductionChange: (Boolean) -> Unit,
     onRotationChange: (ProcessingConfig.Rotation) -> Unit,
     onFlipChange: (ProcessingConfig.FlipMode) -> Unit,
     modifier: Modifier = Modifier
@@ -224,6 +226,26 @@ fun EditOptionsCard(
                     Switch(
                         checked = normalizeAudio,
                         onCheckedChange = onNormalizeAudioChange,
+                        enabled = !mute
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("AI gürültü azaltma", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = "Arka plan gürültüsünü RNNoise ile temizler.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = noiseReduction,
+                        onCheckedChange = onNoiseReductionChange,
                         enabled = !mute
                     )
                 }

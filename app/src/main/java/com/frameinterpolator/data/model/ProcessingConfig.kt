@@ -68,6 +68,8 @@ data class ProcessingConfig(
     val audioOutputFormat: AudioOutputFormat = AudioOutputFormat.MP3,
     val textOverlay: TextOverlay? = null,
     val normalizeAudio: Boolean = false,
+    val noiseReduction: Boolean = false,
+    val rnnoiseModelPath: String? = null,
     val videoFilter: VideoFilter = VideoFilter()
 ) {
     enum class FlipMode(

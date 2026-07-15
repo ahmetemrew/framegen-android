@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.frameinterpolator.data.export.ForegroundVideoExportRepository
+import com.frameinterpolator.data.export.RnnoiseModelProvider
 import com.frameinterpolator.data.export.VideoExportRepository
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.BuiltInPreset
@@ -109,6 +110,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _normalizeAudio = MutableStateFlow(false)
     val normalizeAudio: StateFlow<Boolean> = _normalizeAudio.asStateFlow()
+
+    private val _noiseReduction = MutableStateFlow(false)
+    val noiseReduction: StateFlow<Boolean> = _noiseReduction.asStateFlow()
 
     private val _videoFilter = MutableStateFlow(VideoFilter())
     val videoFilter: StateFlow<VideoFilter> = _videoFilter.asStateFlow()
@@ -324,6 +328,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setNormalizeAudio(enabled: Boolean) {
         _normalizeAudio.value = enabled
+    }
+
+    fun setNoiseReduction(enabled: Boolean) {
+        _noiseReduction.value = enabled
     }
 
     fun setVideoFilter(filter: VideoFilter) {
@@ -555,6 +563,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _upscaleQuality.value = ProcessingConfig.UpscaleQuality.QUALITY
             _flip.value = ProcessingConfig.FlipMode.NONE
             _videoFilter.value = VideoFilter()
+            _noiseReduction.value = false
         }
     }
 
@@ -588,6 +597,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             audioOutputFormat = _audioOutputFormat.value,
             textOverlay = _textOverlay.value,
             normalizeAudio = _normalizeAudio.value,
+            noiseReduction = _noiseReduction.value,
+            rnnoiseModelPath = if (_noiseReduction.value) {
+                RnnoiseModelProvider.getModelFile(getApplication())?.absolutePath
+            } else null,
             videoFilter = _videoFilter.value
         )
     }

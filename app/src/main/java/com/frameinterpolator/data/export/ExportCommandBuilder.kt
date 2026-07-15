@@ -116,8 +116,15 @@ object ExportCommandBuilder {
             command += "-an"
         } else {
             command += listOf("-map", "0:a?", "-c:a", "aac", "-b:a", "192k")
+            val audioFilters = mutableListOf<String>()
+            if (request.config.noiseReduction && request.config.rnnoiseModelPath != null) {
+                audioFilters += "arnndn=m=${quote(request.config.rnnoiseModelPath)}"
+            }
             if (request.config.normalizeAudio) {
-                command += listOf("-af", "loudnorm=I=-16:TP=-1.5:LRA=11")
+                audioFilters += "loudnorm=I=-16:TP=-1.5:LRA=11"
+            }
+            if (audioFilters.isNotEmpty()) {
+                command += listOf("-af", audioFilters.joinToString(","))
             }
         }
 
@@ -173,8 +180,15 @@ object ExportCommandBuilder {
             command += listOf("-b:a", bitrate!!)
         }
 
-        if (request.config.normalizeAudio) {
-            command += listOf("-af", "loudnorm=I=-16:TP=-1.5:LRA=11")
+        if (request.config.normalizeAudio || request.config.noiseReduction) {
+            val audioFilters = mutableListOf<String>()
+            if (request.config.noiseReduction && request.config.rnnoiseModelPath != null) {
+                audioFilters += "arnndn=m=${quote(request.config.rnnoiseModelPath)}"
+            }
+            if (request.config.normalizeAudio) {
+                audioFilters += "loudnorm=I=-16:TP=-1.5:LRA=11"
+            }
+            command += listOf("-af", audioFilters.joinToString(","))
         }
 
         if (request.config.stripMetadata) {
@@ -233,6 +247,9 @@ object ExportCommandBuilder {
             command += "-an"
         } else {
             val audioFilters = mutableListOf<String>()
+            if (request.config.noiseReduction && request.config.rnnoiseModelPath != null) {
+                audioFilters += "arnndn=m=${quote(request.config.rnnoiseModelPath)}"
+            }
             if (request.config.normalizeAudio) {
                 audioFilters += "loudnorm=I=-16:TP=-1.5:LRA=11"
             }
@@ -314,8 +331,15 @@ object ExportCommandBuilder {
             command += "-an"
         } else {
             command += listOf("-map", "0:a?", "-c:a", audioCodec, "-b:a", audioBitrate)
+            val audioFilters = mutableListOf<String>()
+            if (request.config.noiseReduction && request.config.rnnoiseModelPath != null) {
+                audioFilters += "arnndn=m=${quote(request.config.rnnoiseModelPath)}"
+            }
             if (request.config.normalizeAudio) {
-                command += listOf("-af", "loudnorm=I=-16:TP=-1.5:LRA=11")
+                audioFilters += "loudnorm=I=-16:TP=-1.5:LRA=11"
+            }
+            if (audioFilters.isNotEmpty()) {
+                command += listOf("-af", audioFilters.joinToString(","))
             }
         }
 

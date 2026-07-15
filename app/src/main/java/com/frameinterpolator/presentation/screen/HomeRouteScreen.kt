@@ -76,6 +76,7 @@ fun HomeRouteScreen(
     reverse: Boolean,
     mute: Boolean,
     normalizeAudio: Boolean,
+    noiseReduction: Boolean,
     rotation: ProcessingConfig.Rotation,
     flip: ProcessingConfig.FlipMode,
     estimateLabel: String?,
@@ -96,6 +97,7 @@ fun HomeRouteScreen(
     onSetReverse: (Boolean) -> Unit,
     onSetMute: (Boolean) -> Unit,
     onSetNormalizeAudio: (Boolean) -> Unit,
+    onSetNoiseReduction: (Boolean) -> Unit,
     onSetRotation: (ProcessingConfig.Rotation) -> Unit,
     onSetFlip: (ProcessingConfig.FlipMode) -> Unit,
     upscaleQuality: ProcessingConfig.UpscaleQuality,
@@ -222,6 +224,7 @@ fun HomeRouteScreen(
                     reverse = reverse,
                     mute = mute,
                     normalizeAudio = normalizeAudio,
+                    noiseReduction = noiseReduction,
                     rotation = rotation,
                     rotationEnabled = interpolationMode != ProcessingConfig.InterpolationMode.AI,
                     flip = flip,
@@ -231,6 +234,7 @@ fun HomeRouteScreen(
                     onReverseChange = onSetReverse,
                     onMuteChange = onSetMute,
                     onNormalizeAudioChange = onSetNormalizeAudio,
+                    onNoiseReductionChange = onSetNoiseReduction,
                     onRotationChange = onSetRotation,
                     onFlipChange = onSetFlip
                 )
