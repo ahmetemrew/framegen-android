@@ -42,7 +42,7 @@ object ExportCommandBuilder {
                 appendVideoFilter(filters, request.config.videoFilter)
                 appendRotationFilter(filters, request.config.rotation)
                 appendFlipFilter(filters, request.config.flip)
-                appendTextOverlayFilter(filters, request.config.textOverlay)
+                appendTextOverlayFilter(filters, request.config.textOverlay, request.config.fontPath)
                 filters += "minterpolate=fps=${request.config.targetFps}"
 
                 when (request.config.outputFormat) {
@@ -65,10 +65,11 @@ object ExportCommandBuilder {
         videoFilter.toFilterString()?.let { filters += it }
     }
 
-    private fun appendTextOverlayFilter(filters: MutableList<String>, overlay: TextOverlay?) {
+    private fun appendTextOverlayFilter(filters: MutableList<String>, overlay: TextOverlay?, fontPath: String?) {
         if (overlay?.enabled != true || overlay.text.isBlank()) return
         val escaped = overlay.text.replace("'", "\\'")
-        filters += "drawtext=text='$escaped':fontcolor=${overlay.color}:fontsize=${overlay.size}:x=${overlay.position.x}:y=${overlay.position.y}"
+        val fontFile = fontPath?.let { ":fontfile=${quote(it)}" }.orEmpty()
+        filters += "drawtext=text='$escaped':fontcolor=${overlay.color}:fontsize=${overlay.size}:x=${overlay.position.x}:y=${overlay.position.y}$fontFile"
     }
 
     private fun buildCompressCommand(
@@ -85,7 +86,7 @@ object ExportCommandBuilder {
         appendVideoFilter(filters, request.config.videoFilter)
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
-        appendTextOverlayFilter(filters, request.config.textOverlay)
+        appendTextOverlayFilter(filters, request.config.textOverlay, request.config.fontPath)
 
         val command = mutableListOf(
             "-y",
@@ -144,7 +145,7 @@ object ExportCommandBuilder {
         appendVideoFilter(filters, request.config.videoFilter)
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
-        appendTextOverlayFilter(filters, request.config.textOverlay)
+        appendTextOverlayFilter(filters, request.config.textOverlay, request.config.fontPath)
 
         return when (request.config.outputFormat) {
             ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
@@ -214,7 +215,7 @@ object ExportCommandBuilder {
         appendVideoFilter(filters, request.config.videoFilter)
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
-        appendTextOverlayFilter(filters, request.config.textOverlay)
+        appendTextOverlayFilter(filters, request.config.textOverlay, request.config.fontPath)
 
         val command = mutableListOf(
             "-y",
@@ -310,7 +311,7 @@ object ExportCommandBuilder {
         val audioBitrate = if (isWebM) "128k" else "192k"
 
         val videoFilters = filters.toMutableList()
-        appendTextOverlayFilter(videoFilters, request.config.textOverlay)
+        appendTextOverlayFilter(videoFilters, request.config.textOverlay, request.config.fontPath)
 
         val command = mutableListOf(
             "-y",

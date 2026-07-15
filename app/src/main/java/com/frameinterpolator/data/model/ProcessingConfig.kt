@@ -70,6 +70,7 @@ data class ProcessingConfig(
     val normalizeAudio: Boolean = false,
     val noiseReduction: Boolean = false,
     val rnnoiseModelPath: String? = null,
+    val fontPath: String? = null,
     val videoFilter: VideoFilter = VideoFilter()
 ) {
     enum class FlipMode(

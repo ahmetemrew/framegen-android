@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.frameinterpolator.data.export.FontProvider
 import com.frameinterpolator.data.export.ForegroundVideoExportRepository
 import com.frameinterpolator.data.export.RnnoiseModelProvider
 import com.frameinterpolator.data.export.VideoExportRepository
@@ -618,6 +619,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             rnnoiseModelPath = if (_noiseReduction.value) {
                 RnnoiseModelProvider.getModelFile(getApplication())?.absolutePath
             } else null,
+            fontPath = FontProvider.getDefaultFontPath(),
             videoFilter = _videoFilter.value
         )
     }
