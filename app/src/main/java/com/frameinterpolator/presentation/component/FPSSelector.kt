@@ -36,6 +36,8 @@ fun FPSSelectorCard(
     onFpsSelected: (Int) -> Unit,
     onApplyCustomFps: (String) -> Boolean,
     validateCustomFps: (String) -> String?,
+    locked: Boolean = false,
+    lockedMessage: String? = null,
     modifier: Modifier = Modifier
 ) {
     var customFpsText by rememberSaveable(sourceFps, selectedFps, availableFps) {
@@ -71,7 +73,18 @@ fun FPSSelectorCard(
                 }
             }
 
-            if (availableFps.isEmpty()) {
+            if (locked) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                ) {
+                    Text(
+                        text = lockedMessage ?: "Bu modda hedef FPS otomatik olarak ayarlanır.",
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            } else if (availableFps.isEmpty()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.errorContainer
@@ -97,45 +110,47 @@ fun FPSSelectorCard(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "Özel hedef",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = customFpsText,
-                        onValueChange = { value ->
-                            customFpsText = value.filter(Char::isDigit)
-                        },
-                        modifier = Modifier.weight(1f),
-                        label = { Text("FPS") },
-                        singleLine = true,
-                        isError = customFpsError != null,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            if (onApplyCustomFps(customFpsText)) {
-                                customFpsText = customFpsText.trim()
-                            }
-                        },
-                        enabled = customFpsText.isNotBlank() && customFpsError == null
-                    ) {
-                        Text("Uygula")
-                    }
-                }
-
-                if (customFpsError != null) {
+            if (!locked) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = customFpsError,
+                        text = "Özel hedef",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = customFpsText,
+                            onValueChange = { value ->
+                                customFpsText = value.filter(Char::isDigit)
+                            },
+                            modifier = Modifier.weight(1f),
+                            label = { Text("FPS") },
+                            singleLine = true,
+                            isError = customFpsError != null,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                if (onApplyCustomFps(customFpsText)) {
+                                    customFpsText = customFpsText.trim()
+                                }
+                            },
+                            enabled = customFpsText.isNotBlank() && customFpsError == null
+                        ) {
+                            Text("Uygula")
+                        }
+                    }
+
+                    if (customFpsError != null) {
+                        Text(
+                            text = customFpsError,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
 

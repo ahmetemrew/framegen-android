@@ -40,6 +40,7 @@ fun EditOptionsCard(
     rotationEnabled: Boolean,
     flip: ProcessingConfig.FlipMode,
     normalizeAudioEnabled: Boolean,
+    slowMotion: Boolean,
     onTrimChange: (Long, Long) -> Unit,
     onSpeedChange: (Float) -> Unit,
     onReverseChange: (Boolean) -> Unit,
@@ -103,8 +104,9 @@ fun EditOptionsCard(
                     items(speedPresets) { preset ->
                         FilterChip(
                             selected = speed == preset,
-                            onClick = { onSpeedChange(preset) },
+                            onClick = { if (!slowMotion) onSpeedChange(preset) },
                             label = { Text("${preset}x") },
+                            enabled = !slowMotion,
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
                             )
@@ -112,7 +114,11 @@ fun EditOptionsCard(
                     }
                 }
                 Text(
-                    text = "1x dışında bir değer seçilirse ses de aynı oranda hızlandırılır/yavaşlatılır.",
+                    text = if (slowMotion) {
+                        "Süper yavaş modunda hız sabittir (0.25x)."
+                    } else {
+                        "1x dışında bir değer seçilirse ses de aynı oranda hızlandırılır/yavaşlatılır."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

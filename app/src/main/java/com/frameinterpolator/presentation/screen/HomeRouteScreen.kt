@@ -155,7 +155,9 @@ fun HomeRouteScreen(
                     availableFps = availableFps,
                     onFpsSelected = onSetTargetFps,
                     onApplyCustomFps = onApplyCustomFps,
-                    validateCustomFps = validateCustomFps
+                    validateCustomFps = validateCustomFps,
+                    locked = interpolationMode == ProcessingConfig.InterpolationMode.SLOW_MOTION,
+                    lockedMessage = targetFps?.let { "Süper yavaş modunda hedef FPS otomatik: $it FPS" }
                 )
             }
             item {
@@ -226,9 +228,11 @@ fun HomeRouteScreen(
                     normalizeAudio = normalizeAudio,
                     noiseReduction = noiseReduction,
                     rotation = rotation,
-                    rotationEnabled = interpolationMode != ProcessingConfig.InterpolationMode.AI,
+                    rotationEnabled = interpolationMode != ProcessingConfig.InterpolationMode.AI &&
+                        interpolationMode != ProcessingConfig.InterpolationMode.SLOW_MOTION,
                     flip = flip,
                     normalizeAudioEnabled = !isAudioMode,
+                    slowMotion = interpolationMode == ProcessingConfig.InterpolationMode.SLOW_MOTION,
                     onTrimChange = onTrimChange,
                     onSpeedChange = onSetSpeed,
                     onReverseChange = onSetReverse,
