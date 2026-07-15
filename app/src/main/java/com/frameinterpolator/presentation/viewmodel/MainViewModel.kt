@@ -255,7 +255,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setInterpolationMode(mode: ProcessingConfig.InterpolationMode) {
         _interpolationMode.value = mode
-        if (mode == ProcessingConfig.InterpolationMode.AI) {
+        if (mode == ProcessingConfig.InterpolationMode.AI ||
+            mode == ProcessingConfig.InterpolationMode.SLOW_MOTION
+        ) {
             _rotation.value = ProcessingConfig.Rotation.NONE
         }
         val metadata = _videoMetadata.value
@@ -263,8 +265,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ProcessingConfig.InterpolationMode.COMPRESS,
             ProcessingConfig.InterpolationMode.UPSCALE -> {
                 _targetFps.value = metadata?.fps?.toInt()
+                _speed.value = 1f
+            }
+            ProcessingConfig.InterpolationMode.SLOW_MOTION -> {
+                val sourceFps = metadata?.fps ?: 30.0
+                _targetFps.value = (sourceFps * 4).toInt().coerceAtMost(240)
+                _speed.value = 0.25f
             }
             else -> {
+                _speed.value = 1f
                 if (_targetFps.value == null) {
                     _targetFps.value = getAvailableFps().firstOrNull()
                 }
@@ -340,7 +349,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun validateCustomTargetFps(input: String): String? {
         if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS ||
-            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE ||
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.SLOW_MOTION
         ) {
             return "Bu modda FPS değiştirilmez."
         }
@@ -356,7 +366,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun applyCustomTargetFps(input: String): Boolean {
         if (_interpolationMode.value == ProcessingConfig.InterpolationMode.COMPRESS ||
-            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.UPSCALE ||
+            _interpolationMode.value == ProcessingConfig.InterpolationMode.SLOW_MOTION
         ) return false
         val error = validateCustomTargetFps(input)
         if (error == null) {
@@ -538,8 +549,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ProcessingConfig.InterpolationMode.COMPRESS,
                 ProcessingConfig.InterpolationMode.UPSCALE -> {
                     _targetFps.value = metadata.fps.toInt()
+                    _speed.value = 1f
+                }
+                ProcessingConfig.InterpolationMode.SLOW_MOTION -> {
+                    _targetFps.value = (metadata.fps * 4).toInt().coerceAtMost(240)
+                    _speed.value = 0.25f
                 }
                 else -> {
+                    _speed.value = 1f
                     _targetFps.value = _targetFps.value?.takeIf {
                         ProcessingOptions.isValidTargetFps(metadata.fps, it)
                     } ?: getAvailableFps().firstOrNull()

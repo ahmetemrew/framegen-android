@@ -92,6 +92,11 @@ data class ProcessingConfig(
             shortLabel = "AI",
             description = "RIFE modeliyle gerçek ara kare üretir. Daha yavaş ama daha güçlüdür."
         ),
+        SLOW_MOTION(
+            label = "Süper Yavaş",
+            shortLabel = "Yavaş",
+            description = "AI ile ara kare üreterek videoyu akıcı bir şekilde yavaşlatır."
+        ),
         CLASSIC(
             label = "Hızlı",
             shortLabel = "Klasik",

@@ -659,6 +659,7 @@ private fun ExportActionCard(
                 Text(
                     when (interpolationMode) {
                         ProcessingConfig.InterpolationMode.AI -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "AI GIF oluştur" else "AI export başlat"
+                        ProcessingConfig.InterpolationMode.SLOW_MOTION -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Yavaş GIF oluştur" else "Süper yavaş oluştur"
                         ProcessingConfig.InterpolationMode.UPSCALE -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Upscale GIF oluştur" else "Upscale başlat"
                         ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> "${audioOutputFormat.label} ses çıkar"
                         else -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Hızlı GIF oluştur" else "Hızlı export başlat"

@@ -42,7 +42,8 @@ class VideoExportPipeline(
     ): ExportResult = withContext(Dispatchers.IO) {
         when (config.interpolationMode) {
             ProcessingConfig.InterpolationMode.CLASSIC -> exportClassic(metadata, config, onProgress)
-            ProcessingConfig.InterpolationMode.AI -> exportAi(metadata, config, onProgress)
+            ProcessingConfig.InterpolationMode.AI,
+            ProcessingConfig.InterpolationMode.SLOW_MOTION -> exportAi(metadata, config, onProgress)
             ProcessingConfig.InterpolationMode.COMPRESS -> exportClassic(metadata, config, onProgress)
             ProcessingConfig.InterpolationMode.UPSCALE -> exportClassic(metadata, config, onProgress)
             ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> exportAudio(metadata, config, onProgress)
