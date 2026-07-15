@@ -1,0 +1,78 @@
+# frameGEN - Durum Raporu
+
+**Tarih:** 2026-07-15  
+**Saat:** 08:11  
+**Çalışma dizini:** `C:\Users\yavuz\Desktop\rastgele\frameGEN`
+
+## Bu Oturumda Tamamlananlar
+
+Son çalışma döngüsünde aşağıdaki özellikler eklendi, debug build ile doğrulandı ve commit'lendi.
+
+### 1. Ses Normalize (Loudnorm)
+- `ProcessingConfig.normalizeAudio` flag'i eklendi.
+- `EditOptionsCard`'a "Ses normalize" toggle'ı eklendi.
+- FFmpeg komutlarına `-af loudnorm=I=-16:TP=-1.5:LRA=11` filtresi eklendi.
+- Tüm video modlarında (AI, Klasik, Sıkıştır, Yükselt) ve ses çıkarma modunda çalışır.
+
+### 2. Video Filtreleri
+- `VideoFilter` data class'ı eklendi: parlaklık, kontrast, doygunluk, keskinlik.
+- `HomeRouteScreen`'e "Görüntü filtreleri" kartı ve 4 adet slider eklendi.
+- FFmpeg filter chain'e `eq=brightness=...:contrast=...:saturation=...` ve `unsharp=3:3:...` eklendi.
+- Filtreler Klasik, Sıkıştır ve Yükselt modlarında uygulanır.
+
+### 3. AI Modunda Filtre ve Ses İşleme Desteği
+- AI modunda önceden sadece temel frame enterpolasyonu yapılıyordu; rotate/flip, text overlay, video filtreleri, ses normalize ve hız ayarı AI çıktısına uygulanmıyordu.
+- `ExportCommandBuilder.buildAiEncodeCommand(...)` fonksiyonu eklendi.
+- AI çıktısı encode edilirken yukarıdaki tüm video/ses işlemleri uygulanır.
+
+### 4. Yerel AI Ses Gürültü Azaltma (RNNoise)
+- RNNoise `std.rnnn` model dosyası `app/src/main/assets/rnnoise/std.rnnn` olarak eklendi (~296 KB).
+- `RnnoiseModelProvider` ile model asset'ten cache dizinine kopyalanır.
+- `ProcessingConfig.noiseReduction` flag'i ve UI toggle'ı eklendi.
+- FFmpeg `-af arnndn=m='...'` filtresi video ve ses çıkarma modlarına entegre edildi.
+- Model path çalışma zamanında `MainViewModel.buildConfigFor(...)` içinde çözülür.
+
+### 5. AI Modunda MOV ve WebM Format Desteği
+- AI modunda çıktı formatı sabit MP4'tü.
+- Artık MOV (libx264) ve WebM (libvpx-vp9 + libopus) seçilebilir.
+
+## Debug Build Durumu
+
+Son başarılı debug build: **BUILD SUCCESSFUL** (19s).  
+Kullanılan komut:
+
+```bash
+export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot"
+./gradlew :app:assembleDebug --no-daemon
+```
+
+Tek bilinen uyarı: `VIBRATOR_SERVICE` deprecated (VideoExportService.kt:240). Bu, build'i engellemeyen bir uyarıdır.
+
+## Commit Geçmişi (Son Oturum)
+
+```
+c74d130 feat: ses normalize (loudnorm) ve video filtreleri (parlaklik/kontrast/doygunluk/keskinlik) ekle
+7a08a1d fix(ai): AI modunda da video filtreleri, text overlay, dondurme/aynalama, ses normalize ve hiz ayari uygulanir
+ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
+456b1df fix(ai): AI modunda MOV ve WebM cikti formatlari destegi ekle
+```
+
+## Bilinen Sınırlamalar ve Notlar
+
+1. **RNNoise model yolu:** Model `assets` içindedir, ilk kullanımda cache'e kopyalanır. Eğer cihazda cache temizlenirse bir sonraki kullanımda tekrar kopyalanır.
+2. **FFmpeg arnndn desteği:** Kullanılan `ffmpeg-kit-full-gpl:6.0-2.LTS` paketinde `arnndn` filtresinin bulunduğu varsayılır. Gerçek cihazda test edilmemiştir; eğer FFmpegKit build'inde arnndn yoksa komut başarısız olur.
+3. **AI modunda GIF:** GIF çıktısı hâlâ eski yol ile üretilir; video filtreleri GIF'e uygulanmaz.
+4. **drawtext fontu:** Text overlay özelliği cihazda `/system/fonts/DroidSansFallback.ttf` gibi bir font dosyası bekler. Eğer bu font mevcut değilse drawtext filtresi başarısız olabilir.
+5. **Test:** Değişiklikler sadece debug build ile doğrulandı. Gerçek cihazda/uçtan uca test yapılmadı.
+
+## Sonraki Adım Önerileri
+
+- `VIBRATOR_SERVICE` deprecated uyarısını `VibratorManager` ile değiştir.
+- RNNoise ve video filtrelerini gerçek cihazda test et; arnndn filtresinin çalıştığını doğrula.
+- AI GIF çıktısına da video filtreleri uygula.
+- drawtext için cihazdan bir font dosyası otomatik seç (fontconfig yerine sabit font path).
+- Release build (`./gradlew :app:assembleRelease`) ile R8/ProGuard doğrulaması yap.
+
+---
+
+*Bu rapor, cron tarafından 08:30 kontrolünden önce otomatik olarak hazırlandı.*
