@@ -2,6 +2,7 @@ package com.frameinterpolator.presentation.screen
 
 import android.content.Intent
 import android.net.Uri
+import android.webkit.WebView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -39,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ThemeMode
@@ -208,6 +216,8 @@ fun SettingsRouteScreen(
 
         AboutCard()
 
+        PrivacyPolicyCard()
+
         Spacer(modifier = Modifier.height(90.dp))
     }
 }
@@ -339,6 +349,72 @@ private fun AboutCard() {
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Paylaş")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrivacyPolicyCard() {
+    val context = LocalContext.current
+    var showDialog by remember { mutableStateOf(false) }
+
+    if (showDialog) {
+        val html = remember(context) {
+            try {
+                context.assets.open("privacy_policy.html").bufferedReader().use { it.readText() }
+            } catch (_: Exception) {
+                "<p>Gizlilik politikası yüklenemedi.</p>"
+            }
+        }
+
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Gizlilik Politikası") },
+            text = {
+                AndroidView(
+                    factory = { WebView(it).apply { settings.textZoom = 90 } },
+                    update = { it.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(420.dp)
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Kapat")
+                }
+            }
+        )
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Gizlilik",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Verileriniz cihazınızda işlenir, hiçbir içerik sunuculara gönderilmez.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            OutlinedButton(
+                onClick = { showDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Gizlilik Politikasını Oku")
             }
         }
     }
