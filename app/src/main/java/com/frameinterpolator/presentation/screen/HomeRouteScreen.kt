@@ -123,6 +123,9 @@ fun HomeRouteScreen(
 
         videoMetadata?.let { metadata ->
             item {
+                VideoInfoCard(metadata = metadata)
+            }
+            item {
                 FPSSelectorCard(
                     sourceFps = metadata.fps,
                     showLowFpsWarning = showLowFpsWarning,
@@ -561,5 +564,51 @@ private fun UpscaleQualityCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun VideoInfoCard(metadata: VideoMetadata) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Video bilgisi", style = MaterialTheme.typography.titleLarge)
+            Row(modifier = Modifier.fillMaxWidth()) {
+                InfoItem(label = "Çözünürlük", value = "${metadata.width}×${metadata.height}", modifier = Modifier.weight(1f))
+                InfoItem(label = "FPS", value = String.format(java.util.Locale.US, "%.2f", metadata.fps), modifier = Modifier.weight(1f))
+            }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                InfoItem(label = "Süre", value = metadata.durationFormatted, modifier = Modifier.weight(1f))
+                InfoItem(label = "Boyut", value = metadata.sizeFormatted, modifier = Modifier.weight(1f))
+            }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                InfoItem(label = "Format", value = metadata.format.substringAfter("/").uppercase(), modifier = Modifier.weight(1f))
+                InfoItem(label = "Codec", value = metadata.codec.uppercase(), modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoItem(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
