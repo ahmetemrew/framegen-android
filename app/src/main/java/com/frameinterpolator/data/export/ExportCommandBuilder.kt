@@ -186,6 +186,95 @@ object ExportCommandBuilder {
         return command.joinToString(" ")
     }
 
+    /**
+     * Builds the final encode command for AI-generated frame sequences.
+     * Applies video filters (color, sharpness, text overlay, rotation, flip)
+     * and audio processing (normalization, tempo) to the rendered frames.
+     */
+    fun buildAiEncodeCommand(
+        request: ExportRequest,
+        framePattern: String,
+        effectiveFps: Float
+    ): String {
+        val filters = mutableListOf<String>()
+        appendVideoFilter(filters, request.config.videoFilter)
+        appendRotationFilter(filters, request.config.rotation)
+        appendFlipFilter(filters, request.config.flip)
+        appendTextOverlayFilter(filters, request.config.textOverlay)
+
+        val command = mutableListOf(
+            "-y",
+            "-framerate", effectiveFps.toString(),
+            "-i", quote(framePattern),
+            "-i", quote(request.inputPath)
+        )
+
+        if (request.config.stripMetadata) {
+            command += "-map_metadata"
+            command += "-1"
+        }
+
+        command += "-map"
+        command += "0:v:0"
+
+        if (filters.isNotEmpty()) {
+            command += "-vf"
+            command += quote(filters.joinToString(","))
+        }
+
+        command += listOf(
+            "-c:v", "libx264",
+            "-preset", request.config.quality.preset,
+            "-crf", request.config.quality.crf.toString(),
+            "-pix_fmt", "yuv420p"
+        )
+
+        if (request.config.mute) {
+            command += "-an"
+        } else {
+            val audioFilters = mutableListOf<String>()
+            if (request.config.normalizeAudio) {
+                audioFilters += "loudnorm=I=-16:TP=-1.5:LRA=11"
+            }
+            if (request.config.speed != 1f) {
+                audioFilters += buildAtempoChain(1f / request.config.speed.coerceAtLeast(0.25f))
+            }
+
+            command += listOf("-map", "1:a?", "-c:a", "aac", "-b:a", "192k")
+            if (audioFilters.isNotEmpty()) {
+                command += "-af"
+                command += quote(audioFilters.joinToString(","))
+            }
+        }
+
+        command += listOf(
+            "-shortest",
+            "-movflags", "+faststart",
+            quote(request.outputPath)
+        )
+
+        return command.joinToString(" ")
+    }
+
+    private fun buildAtempoChain(tempo: Float): String {
+        val clamped = tempo.coerceAtLeast(0.25f).coerceAtMost(100f)
+        if (clamped in 0.5f..2.0f) {
+            return "atempo=$clamped"
+        }
+        val segments = mutableListOf<Float>()
+        var remaining = clamped
+        while (remaining > 2.0f) {
+            segments += 2.0f
+            remaining /= 2.0f
+        }
+        while (remaining < 0.5f) {
+            segments += 0.5f
+            remaining /= 0.5f
+        }
+        segments += remaining
+        return segments.joinToString(",") { "atempo=$it" }
+    }
+
     private fun buildMp4Command(
         request: ExportRequest,
         filters: List<String>,

@@ -369,51 +369,21 @@ class VideoExportPipeline(
             return
         }
 
-        val audioArgs = when {
-            config.mute -> listOf("-an")
-            config.speed != 1f -> {
-                val tempo = 1f / config.speed.coerceAtLeast(0.25f)
-                val chain = buildAtempoChain(tempo)
-                listOf(
-                    "-map", "1:a?",
-                    "-c:a", "aac",
-                    "-b:a", "192k",
-                    "-filter:a", chain
-                )
-            }
-            else -> listOf(
-                "-map", "1:a?",
-                "-c:a", "aac",
-                "-b:a", "192k"
-            )
-        }
-
-        val command = mutableListOf(
-            "-y",
-            "-framerate", effectiveFps.toString(),
-            "-i", quote(inputPattern),
-            "-i", quote(sourceVideo.absolutePath)
+        val command = ExportCommandBuilder.buildAiEncodeCommand(
+            ExportRequest(
+                inputPath = sourceVideo.absolutePath,
+                outputPath = tempOutputFile.absolutePath,
+                sourceDisplayName = "",
+                sourceDurationMillis = 0L,
+                sourceWidth = config.outputSize.width,
+                sourceHeight = config.outputSize.height,
+                config = config
+            ),
+            framePattern = inputPattern,
+            effectiveFps = effectiveFps
         )
 
-        if (config.stripMetadata) {
-            command += "-map_metadata"
-            command += "-1"
-        }
-
-        command += "-map"
-        command += "0:v:0"
-        command += audioArgs
-        command += listOf(
-            "-c:v", "libx264",
-            "-preset", config.quality.preset,
-            "-crf", config.quality.crf.toString(),
-            "-pix_fmt", "yuv420p",
-            "-shortest",
-            "-movflags", "+faststart",
-            quote(tempOutputFile.absolutePath)
-        )
-
-        val session = FFmpegKit.execute(command.joinToString(" "))
+        val session = FFmpegKit.execute(command)
         validateSession(session, "AI çıktı videosu kodlanamadı.")
     }
 
@@ -486,25 +456,6 @@ class VideoExportPipeline(
 
         val session = FFmpegKit.execute(command)
         validateSession(session, "AI GIF oluşturulamadı.")
-    }
-
-    private fun buildAtempoChain(tempo: Float): String {
-        val clamped = tempo.coerceAtLeast(0.25f).coerceAtMost(100f)
-        if (clamped in 0.5f..2.0f) {
-            return "atempo=$clamped"
-        }
-        val segments = mutableListOf<Float>()
-        var remaining = clamped
-        while (remaining > 2.0f) {
-            segments += 2.0f
-            remaining /= 2.0f
-        }
-        while (remaining < 0.5f) {
-            segments += 0.5f
-            remaining /= 0.5f
-        }
-        segments += remaining
-        return segments.joinToString(",") { "atempo=$it" }
     }
 
     private fun reverseFrames(sourceDir: File, targetDir: File) {
