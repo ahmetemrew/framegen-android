@@ -98,6 +98,12 @@ class AppPreferencesRepository(
         }
     }
 
+    suspend fun clearPreferences() {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs.clear()
+        }
+    }
+
     suspend fun updateHasSeenOnboarding(seen: Boolean) {
         context.appPreferencesDataStore.edit { prefs ->
             prefs[HAS_SEEN_ONBOARDING_KEY] = seen

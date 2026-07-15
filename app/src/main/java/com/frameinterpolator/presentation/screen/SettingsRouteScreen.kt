@@ -16,7 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
@@ -53,7 +55,9 @@ fun SettingsRouteScreen(
     onThemeModeChanged: (ThemeMode) -> Unit,
     onColorSchemeChanged: (AppColorScheme) -> Unit,
     onDynamicColorsChanged: (Boolean) -> Unit,
-    onAutoShareChanged: (Boolean) -> Unit
+    onAutoShareChanged: (Boolean) -> Unit,
+    onResetSettings: () -> Unit,
+    onClearCache: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -181,9 +185,52 @@ fun SettingsRouteScreen(
             }
         }
 
+        SettingsActionsCard(
+            onResetSettings = onResetSettings,
+            onClearCache = onClearCache
+        )
+
         AboutCard()
 
         Spacer(modifier = Modifier.height(90.dp))
+    }
+}
+
+@Composable
+private fun SettingsActionsCard(
+    onResetSettings: () -> Unit,
+    onClearCache: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("Diğer", style = MaterialTheme.typography.titleLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = onResetSettings,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Default.Refresh, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ayarları sıfırla")
+                }
+                OutlinedButton(
+                    onClick = onClearCache,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Önbelleği temizle")
+                }
+            }
+        }
     }
 }
 

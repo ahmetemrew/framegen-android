@@ -24,6 +24,7 @@ import com.frameinterpolator.data.repository.PresetRepository
 import com.frameinterpolator.data.repository.VideoRepository
 import com.frameinterpolator.util.ExportEstimate
 import com.frameinterpolator.util.ExportEstimator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -416,9 +417,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateHasSeenOnboarding(seen: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateHasSeenOnboarding(seen)
+        }
+    }
+
     fun completeOnboarding() {
         viewModelScope.launch {
             preferencesRepository.updateHasSeenOnboarding(true)
+        }
+    }
+
+    fun resetSettings() {
+        viewModelScope.launch {
+            preferencesRepository.clearPreferences()
+        }
+    }
+
+    fun clearCache() {
+        viewModelScope.launch(Dispatchers.IO) {
+            getApplication<android.app.Application>().cacheDir.deleteRecursively()
         }
     }
 

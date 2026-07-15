@@ -287,7 +287,9 @@ fun MainScreen(
                         onThemeModeChanged = viewModel::updateThemeMode,
                         onColorSchemeChanged = viewModel::updateColorScheme,
                         onDynamicColorsChanged = viewModel::updateDynamicColors,
-                        onAutoShareChanged = viewModel::updateAutoShareOnComplete
+                        onAutoShareChanged = viewModel::updateAutoShareOnComplete,
+                        onResetSettings = viewModel::resetSettings,
+                        onClearCache = viewModel::clearCache
                     )
                 }
             }
