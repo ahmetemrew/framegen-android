@@ -1,7 +1,7 @@
 # frameGEN - Durum Raporu
 
 **Tarih:** 2026-07-15  
-**Saat:** 08:16  
+**Saat:** 08:18  
 **Çalışma dizini:** `C:\Users\yavuz\Desktop\rastgele\frameGEN`
 
 ## Bu Oturumda Tamamlananlar
@@ -45,7 +45,13 @@ Son çalışma döngüsünde aşağıdaki özellikler eklendi, debug build ile d
 
 ## Debug Build Durumu
 
-Son başarılı debug build: **BUILD SUCCESSFUL** (25s).  
+Son başarılı debug build: **BUILD SUCCESSFUL** (25s).
+
+## Release Build Durumu
+
+Son başarılı release build: **BUILD SUCCESSFUL** (1m 27s).  
+R8/ProGuard minify ve shrink resources başarıyla tamamlandı.  
+Çıktı: `app/build/outputs/apk/release/app-release-unsigned.apk` (~47 MB).  
 Kullanılan komut:
 
 ```bash
@@ -81,7 +87,7 @@ ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
 - RNNoise ve video filtrelerini gerçek cihazda test et; arnndn filtresinin çalıştığını doğrula.
 - AI GIF çıktısına da video filtreleri uygula.
 - drawtext için cihazdan bir font dosyası otomatik seç (fontconfig yerine sabit font path).
-- Release build (`./gradlew :app:assembleRelease`) ile R8/ProGuard doğrulaması yap.
+- Release APK imzalayarak Play Store'a yüklemeye hazır hale getir.
 
 ---
 
