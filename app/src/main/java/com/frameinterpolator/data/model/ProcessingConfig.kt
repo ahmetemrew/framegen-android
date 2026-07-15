@@ -104,6 +104,7 @@ data class ProcessingConfig(
         val label: String
     ) {
         MP4("mp4", "video/mp4", "MP4 Video"),
+        MOV("mov", "video/quicktime", "MOV Video"),
         GIF("gif", "image/gif", "Animasyon GIF")
     }
 }
