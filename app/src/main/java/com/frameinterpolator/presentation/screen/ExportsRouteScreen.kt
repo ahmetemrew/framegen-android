@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,7 +51,8 @@ fun ExportsRouteScreen(
     onDismissProcessing: () -> Unit,
     onDeleteHistoryItem: (Uri) -> Unit,
     onOpenVideo: (Uri) -> Unit,
-    onShareVideo: (Uri) -> Unit
+    onShareVideo: (Uri) -> Unit,
+    onOpenOutputFolder: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -115,10 +117,17 @@ fun ExportsRouteScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Export geçmişi", style = MaterialTheme.typography.titleLarge)
-                OutlinedButton(onClick = onRefreshHistory) {
-                    Icon(Icons.Default.Refresh, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Yenile")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onOpenOutputFolder) {
+                        Icon(Icons.Default.FolderOpen, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Klasör")
+                    }
+                    OutlinedButton(onClick = onRefreshHistory) {
+                        Icon(Icons.Default.Refresh, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Yenile")
+                    }
                 }
             }
         }

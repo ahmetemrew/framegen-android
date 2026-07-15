@@ -7,4 +7,6 @@
     <string name="notification_cancelled">Export iptal edildi</string>
     <string name="error_export_failed">Export işlemi tamamlanamadı.</string>
     <string name="cancel">İptal</string>
+    <string name="open">Aç</string>
+    <string name="share">Paylaş</string>
 </resources>

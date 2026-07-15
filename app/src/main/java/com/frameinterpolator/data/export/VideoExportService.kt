@@ -27,6 +27,8 @@ class VideoExportService : Service() {
     private val pipeline by lazy { VideoExportPipeline(applicationContext) }
     private var isProcessingQueue = false
     private var finalNotificationText: String? = null
+    private var lastOutputUri: android.net.Uri? = null
+    private var lastMimeType: String = "video/mp4"
 
     override fun onCreate() {
         super.onCreate()
@@ -103,6 +105,8 @@ class VideoExportService : Service() {
                     ExportSessionStore.updateProcessingState(state)
                 }
                 ExportSessionStore.markCompleted(result.outputUri, result.displayName)
+                lastOutputUri = result.outputUri
+                lastMimeType = job.config.outputFormat.mimeType
                 updateNotification(getString(R.string.notification_saved), 1f)
                 finalNotificationText = getString(R.string.notification_saved)
             } catch (_: ExportCancelledException) {
@@ -164,7 +168,7 @@ class VideoExportService : Service() {
     }
 
     private fun buildCompletionNotification(message: String): Notification {
-        val activityIntent = PendingIntent.getActivity(
+        val contentIntent = PendingIntent.getActivity(
             this,
             2,
             Intent(this, MainActivity::class.java).apply {
@@ -173,12 +177,44 @@ class VideoExportService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val openPendingIntent = lastOutputUri?.let { uri ->
+            PendingIntent.getActivity(
+                this,
+                3,
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, lastMimeType)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        val sharePendingIntent = lastOutputUri?.let { uri ->
+            PendingIntent.getActivity(
+                this,
+                4,
+                Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = lastMimeType
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    },
+                    getString(R.string.share)
+                ),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
         return NotificationCompat.Builder(this, Constants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(message)
             .setAutoCancel(true)
-            .setContentIntent(activityIntent)
+            .setContentIntent(contentIntent)
+            .apply {
+                openPendingIntent?.let { addAction(0, getString(R.string.open), it) }
+                sharePendingIntent?.let { addAction(0, getString(R.string.share), it) }
+            }
             .build()
     }
 

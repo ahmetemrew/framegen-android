@@ -1,7 +1,9 @@
 package com.frameinterpolator.presentation.screen
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -102,6 +104,26 @@ fun MainScreen(
                 "Videoyu paylaş"
             )
         )
+    }
+
+    fun openOutputFolder() {
+        val folderUri = Uri.parse("content://com.android.externalstorage.documents/document/primary:Movies/FrameForge")
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(folderUri, "vnd.android.document/directory")
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(folderUri, "*/*")
+                    }
+                )
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, "Çıktı klasörü: Movies/FrameForge", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     LaunchedEffect(processingState, preferences.autoShareOnComplete) {
@@ -275,7 +297,8 @@ fun MainScreen(
                         onDismissProcessing = viewModel::resetProcessing,
                         onDeleteHistoryItem = viewModel::deleteHistoryItem,
                         onOpenVideo = ::openVideo,
-                        onShareVideo = ::shareVideo
+                        onShareVideo = ::shareVideo,
+                        onOpenOutputFolder = ::openOutputFolder
                     )
                 }
 
