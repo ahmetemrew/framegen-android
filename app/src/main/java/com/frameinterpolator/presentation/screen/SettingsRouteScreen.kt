@@ -66,6 +66,7 @@ fun SettingsRouteScreen(
     onKeepScreenOnChanged: (Boolean) -> Unit,
     onStripMetadataChanged: (Boolean) -> Unit,
     onAutoShareChanged: (Boolean) -> Unit,
+    onVibrateChanged: (Boolean) -> Unit,
     onResetSettings: () -> Unit,
     onClearCache: () -> Unit
 ) {
@@ -126,6 +127,13 @@ fun SettingsRouteScreen(
             body = "Export bittiğinde otomatik olarak paylaşım menüsünü aç.",
             checked = preferences.autoShareOnComplete,
             onCheckedChange = onAutoShareChanged
+        )
+
+        SettingToggleCard(
+            title = "Tamamlandığında titreşim",
+            body = "Export bittiğinde kısa bir titreşimle haber ver.",
+            checked = preferences.vibrateOnCompletion,
+            onCheckedChange = onVibrateChanged
         )
 
         SettingToggleCard(

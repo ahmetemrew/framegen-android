@@ -10,6 +10,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.core.app.NotificationCompat
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.frameinterpolator.MainActivity
@@ -76,6 +78,9 @@ class VideoExportService : Service() {
                                 getSystemService(NotificationManager::class.java)
                                     .notify(Constants.NOTIFICATION_ID + 1, buildCompletionNotification(text))
                             }
+                        }
+                        if (finalNotificationText == getString(R.string.notification_saved)) {
+                            vibrateOnce()
                         }
                         stopSelf()
                     }
@@ -227,6 +232,17 @@ class VideoExportService : Service() {
                 NotificationManager.IMPORTANCE_LOW
             )
             notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun vibrateOnce() {
+        if (!ExportSessionStore.preferences().vibrateOnCompletion) return
+        val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(180)
         }
     }
 

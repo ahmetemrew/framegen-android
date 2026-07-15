@@ -317,6 +317,7 @@ fun MainScreen(
                         onKeepScreenOnChanged = viewModel::updateKeepScreenOn,
                         onStripMetadataChanged = viewModel::updateStripMetadata,
                         onAutoShareChanged = viewModel::updateAutoShareOnComplete,
+                        onVibrateChanged = viewModel::updateVibrateOnCompletion,
                         onResetSettings = viewModel::resetSettings,
                         onClearCache = viewModel::clearCache
                     )

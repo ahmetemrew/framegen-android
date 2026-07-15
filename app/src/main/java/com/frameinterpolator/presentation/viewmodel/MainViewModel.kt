@@ -448,6 +448,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateVibrateOnCompletion(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateVibrateOnCompletion(enabled)
+        }
+    }
+
     fun updateHasSeenOnboarding(seen: Boolean) {
         viewModelScope.launch {
             preferencesRepository.updateHasSeenOnboarding(seen)

@@ -11,5 +11,6 @@ data class AppPreferences(
     val keepScreenOn: Boolean = true,
     val stripMetadata: Boolean = false,
     val autoShareOnComplete: Boolean = false,
+    val vibrateOnCompletion: Boolean = true,
     val hasSeenOnboarding: Boolean = false
 )

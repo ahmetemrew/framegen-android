@@ -48,6 +48,7 @@ class AppPreferencesRepository(
                 keepScreenOn = prefs[KEEP_SCREEN_ON_KEY] ?: true,
                 stripMetadata = prefs[STRIP_METADATA_KEY] ?: false,
                 autoShareOnComplete = prefs[AUTO_SHARE_KEY] ?: false,
+                vibrateOnCompletion = prefs[VIBRATE_KEY] ?: true,
                 hasSeenOnboarding = prefs[HAS_SEEN_ONBOARDING_KEY] ?: false
             )
         }
@@ -55,6 +56,12 @@ class AppPreferencesRepository(
     suspend fun updateAutoShareOnComplete(enabled: Boolean) {
         context.appPreferencesDataStore.edit { prefs ->
             prefs[AUTO_SHARE_KEY] = enabled
+        }
+    }
+
+    suspend fun updateVibrateOnCompletion(enabled: Boolean) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[VIBRATE_KEY] = enabled
         }
     }
 
@@ -135,6 +142,7 @@ class AppPreferencesRepository(
         val KEEP_SCREEN_ON_KEY = booleanPreferencesKey("keep_screen_on")
         val STRIP_METADATA_KEY = booleanPreferencesKey("strip_metadata")
         val AUTO_SHARE_KEY = booleanPreferencesKey("auto_share_on_complete")
+        val VIBRATE_KEY = booleanPreferencesKey("vibrate_on_completion")
         val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")
     }
 }
