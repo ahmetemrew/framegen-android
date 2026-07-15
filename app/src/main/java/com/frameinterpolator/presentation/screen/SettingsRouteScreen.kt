@@ -55,6 +55,7 @@ fun SettingsRouteScreen(
     onThemeModeChanged: (ThemeMode) -> Unit,
     onColorSchemeChanged: (AppColorScheme) -> Unit,
     onDynamicColorsChanged: (Boolean) -> Unit,
+    onKeepScreenOnChanged: (Boolean) -> Unit,
     onAutoShareChanged: (Boolean) -> Unit,
     onResetSettings: () -> Unit,
     onClearCache: () -> Unit
@@ -116,6 +117,13 @@ fun SettingsRouteScreen(
             body = "Export bittiğinde otomatik olarak paylaşım menüsünü aç.",
             checked = preferences.autoShareOnComplete,
             onCheckedChange = onAutoShareChanged
+        )
+
+        SettingToggleCard(
+            title = "Ekranı açık tut",
+            body = "Export sırasında ekran kapanmasın.",
+            checked = preferences.keepScreenOn,
+            onCheckedChange = onKeepScreenOnChanged
         )
 
         Card(

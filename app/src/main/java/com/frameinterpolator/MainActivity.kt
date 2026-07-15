@@ -1,6 +1,7 @@
 package com.frameinterpolator
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.frameinterpolator.data.model.AppPreferences
+import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.presentation.screen.MainScreen
 import com.frameinterpolator.presentation.screen.OnboardingScreen
 import com.frameinterpolator.presentation.theme.FrameInterpolatorTheme
@@ -33,8 +35,18 @@ class MainActivity : ComponentActivity() {
             val preferences by viewModel.preferences.collectAsState(initial = AppPreferences())
             var showOnboarding by remember { mutableStateOf(false) }
 
+            val processingState by viewModel.processingState.collectAsState()
+
             LaunchedEffect(preferences.hasSeenOnboarding) {
                 showOnboarding = !preferences.hasSeenOnboarding
+            }
+
+            LaunchedEffect(processingState, preferences.keepScreenOn) {
+                if (preferences.keepScreenOn && processingState is ProcessingState.Running) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
             }
 
             FrameInterpolatorTheme(

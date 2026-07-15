@@ -418,6 +418,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateKeepScreenOn(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateKeepScreenOn(enabled)
+        }
+    }
+
     fun updateAutoShareOnComplete(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.updateAutoShareOnComplete(enabled)

@@ -8,6 +8,7 @@ data class AppPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val colorScheme: com.frameinterpolator.presentation.theme.AppColorScheme = com.frameinterpolator.presentation.theme.AppColorScheme.TEAL,
     val dynamicColors: Boolean = false,
+    val keepScreenOn: Boolean = true,
     val autoShareOnComplete: Boolean = false,
     val hasSeenOnboarding: Boolean = false
 )

@@ -45,6 +45,7 @@ class AppPreferencesRepository(
                     ?.let(AppColorScheme::valueOf)
                     ?: AppPreferences().colorScheme,
                 dynamicColors = prefs[DYNAMIC_COLORS_KEY] ?: false,
+                keepScreenOn = prefs[KEEP_SCREEN_ON_KEY] ?: true,
                 autoShareOnComplete = prefs[AUTO_SHARE_KEY] ?: false,
                 hasSeenOnboarding = prefs[HAS_SEEN_ONBOARDING_KEY] ?: false
             )
@@ -59,6 +60,12 @@ class AppPreferencesRepository(
     suspend fun updateDynamicColors(enabled: Boolean) {
         context.appPreferencesDataStore.edit { prefs ->
             prefs[DYNAMIC_COLORS_KEY] = enabled
+        }
+    }
+
+    suspend fun updateKeepScreenOn(enabled: Boolean) {
+        context.appPreferencesDataStore.edit { prefs ->
+            prefs[KEEP_SCREEN_ON_KEY] = enabled
         }
     }
 
@@ -118,6 +125,7 @@ class AppPreferencesRepository(
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
         val COLOR_SCHEME_KEY = stringPreferencesKey("color_scheme")
         val DYNAMIC_COLORS_KEY = booleanPreferencesKey("dynamic_colors")
+        val KEEP_SCREEN_ON_KEY = booleanPreferencesKey("keep_screen_on")
         val AUTO_SHARE_KEY = booleanPreferencesKey("auto_share_on_complete")
         val HAS_SEEN_ONBOARDING_KEY = booleanPreferencesKey("has_seen_onboarding")
     }

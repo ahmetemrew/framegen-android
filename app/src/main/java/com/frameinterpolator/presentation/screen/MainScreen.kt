@@ -290,6 +290,7 @@ fun MainScreen(
                         onThemeModeChanged = viewModel::updateThemeMode,
                         onColorSchemeChanged = viewModel::updateColorScheme,
                         onDynamicColorsChanged = viewModel::updateDynamicColors,
+                        onKeepScreenOnChanged = viewModel::updateKeepScreenOn,
                         onAutoShareChanged = viewModel::updateAutoShareOnComplete,
                         onResetSettings = viewModel::resetSettings,
                         onClearCache = viewModel::clearCache
