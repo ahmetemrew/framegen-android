@@ -1,7 +1,9 @@
 # frameGEN - Durum Raporu
 
 **Tarih:** 2026-07-15  
-**Saat:** 08:20  
+**Saat:** 08:36
+
+**Durum:** 08:30 cron kontrolü geçildi. Proje kökünde güncel `DURUM_RAPORU.md` mevcut. Çalışma bu noktada durduruluyor.  
 **Çalışma dizini:** `C:\Users\yavuz\Desktop\rastgele\frameGEN`
 
 ## Bu Oturumda Tamamlananlar
@@ -62,7 +64,7 @@ Kullanılan komut:
 
 ```bash
 export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot"
-./gradlew :app:assembleDebug --no-daemon
+./gradlew :app:assembleRelease --no-daemon
 ```
 
 Tek bilinen uyarı: `VIBRATOR_SERVICE` deprecated (VideoExportService.kt:240). Bu, build'i engellemeyen bir uyarıdır.
@@ -80,6 +82,7 @@ ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
 f68938a docs: DURUM_RAPORU.md guncelle - slow motion UX iyilestirmeleri
 9a89755 docs: DURUM_RAPORU.md guncelle - release build basarili
 cc75b92 fix(overlay): Metin/altyazi icin cihazdaki sistem fontunu otomatik sec
+3660441 docs: DURUM_RAPORU.md guncelle - font provider ve release build
 ```
 
 ## Bilinen Sınırlamalar ve Notlar
@@ -98,4 +101,4 @@ cc75b92 fix(overlay): Metin/altyazi icin cihazdaki sistem fontunu otomatik sec
 
 ---
 
-*Bu rapor, cron tarafından 08:30 kontrolünden önce otomatik olarak hazırlandı.*
+*Bu rapor, 08:30 cron kontrolünde gerekli görüldüğü için 08:36'da son kez güncellendi ve çalışma durduruldu.*
