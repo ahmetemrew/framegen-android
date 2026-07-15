@@ -13,10 +13,11 @@ import kotlinx.coroutines.withContext
 class ExportHistoryRepository(
     private val context: Context
 ) {
-    suspend fun loadHistory(limit: Int = 50): List<ExportHistoryItem> = withContext(Dispatchers.IO) {
+    suspend fun loadHistory(limit: Int = 100): List<ExportHistoryItem> = withContext(Dispatchers.IO) {
         val history = mutableListOf<ExportHistoryItem>()
         history += loadFromCollection(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, isVideo = true, limit)
         history += loadFromCollection(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, isVideo = false, limit)
+        history += loadFromCollection(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, isVideo = false, limit)
         return@withContext history
             .filter { it.displayName.isNotBlank() }
             .sortedByDescending { it.dateAddedMillis }

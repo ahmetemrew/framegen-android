@@ -20,7 +20,8 @@ data class ProcessingConfig(
     val rotation: Rotation = Rotation.NONE,
     val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY,
     val flip: FlipMode = FlipMode.NONE,
-    val stripMetadata: Boolean = false
+    val stripMetadata: Boolean = false,
+    val audioOutputFormat: AudioOutputFormat = AudioOutputFormat.MP3
 ) {
     enum class FlipMode(
         val label: String,
@@ -56,6 +57,11 @@ data class ProcessingConfig(
             label = "Yükselt",
             shortLabel = "Upscale",
             description = "Videoyu daha yüksek çözünürlüğe çıkarır. Hızlı veya kaliteli algoritma seçenekleri sunar."
+        ),
+        EXTRACT_AUDIO(
+            label = "Ses Çıkar",
+            shortLabel = "Ses",
+            description = "Videodaki ses parçasını MP3, M4A veya WAV olarak kaydeder."
         )
     }
 
@@ -85,6 +91,17 @@ data class ProcessingConfig(
             description = "Lanczos ölçekleme. Daha keskin kenarlar ve detay.",
             scaleFlags = "lanczos"
         )
+    }
+
+    enum class AudioOutputFormat(
+        val extension: String,
+        val mimeType: String,
+        val codec: String,
+        val label: String
+    ) {
+        MP3("mp3", "audio/mpeg", "libmp3lame", "MP3"),
+        M4A("m4a", "audio/mp4", "aac", "M4A"),
+        WAV("wav", "audio/wav", "pcm_s16le", "WAV")
     }
 
     enum class Rotation(

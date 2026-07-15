@@ -15,4 +15,5 @@ data class ExportHistoryItem(
 ) {
     val resolutionLabel: String get() = "${width}x${height}"
     val isGif: Boolean get() = mimeType == "image/gif" || displayName.endsWith(".gif", ignoreCase = true)
+    val isAudio: Boolean get() = mimeType.startsWith("audio/") || displayName.endsWith(".mp3", ignoreCase = true) || displayName.endsWith(".m4a", ignoreCase = true) || displayName.endsWith(".wav", ignoreCase = true)
 }

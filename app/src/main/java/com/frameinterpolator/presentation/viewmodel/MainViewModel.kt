@@ -99,6 +99,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _upscaleQuality = MutableStateFlow(ProcessingConfig.UpscaleQuality.QUALITY)
     val upscaleQuality: StateFlow<ProcessingConfig.UpscaleQuality> = _upscaleQuality.asStateFlow()
 
+    private val _audioOutputFormat = MutableStateFlow(ProcessingConfig.AudioOutputFormat.MP3)
+    val audioOutputFormat: StateFlow<ProcessingConfig.AudioOutputFormat> = _audioOutputFormat.asStateFlow()
+
     private val _stripMetadata = MutableStateFlow(false)
     val stripMetadata: StateFlow<Boolean> = _stripMetadata.asStateFlow()
 
@@ -298,6 +301,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setUpscaleQuality(quality: ProcessingConfig.UpscaleQuality) {
         _upscaleQuality.value = quality
+    }
+
+    fun setAudioOutputFormat(format: ProcessingConfig.AudioOutputFormat) {
+        _audioOutputFormat.value = format
     }
 
     fun validateCustomTargetFps(input: String): String? {
@@ -553,7 +560,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             rotation = _rotation.value,
             upscaleQuality = _upscaleQuality.value,
             flip = _flip.value,
-            stripMetadata = _stripMetadata.value
+            stripMetadata = _stripMetadata.value,
+            audioOutputFormat = _audioOutputFormat.value
         )
     }
 }

@@ -29,6 +29,7 @@ object ExportCommandBuilder {
         return when (request.config.interpolationMode) {
             ProcessingConfig.InterpolationMode.COMPRESS -> buildCompressCommand(request, trimStartMs, trimEndMs)
             ProcessingConfig.InterpolationMode.UPSCALE -> buildUpscaleCommand(request, trimStartMs, trimEndMs)
+            ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> buildExtractAudioCommand(request, trimStartMs, trimEndMs)
             else -> {
                 val filters = mutableListOf<String>()
                 if (request.config.outputSize.width != request.sourceWidth ||
@@ -123,6 +124,43 @@ object ExportCommandBuilder {
         }
     }
 
+    private fun buildExtractAudioCommand(
+        request: ExportRequest,
+        trimStartMs: Long,
+        trimEndMs: Long
+    ): String {
+        val audio = request.config.audioOutputFormat
+        val bitrate = when (audio) {
+            ProcessingConfig.AudioOutputFormat.MP3 -> "192k"
+            ProcessingConfig.AudioOutputFormat.M4A -> "192k"
+            ProcessingConfig.AudioOutputFormat.WAV -> null
+        }
+
+        val command = mutableListOf(
+            "-y",
+            "-ss", (trimStartMs / 1000.0).toString(),
+            "-to", (trimEndMs / 1000.0).toString(),
+            "-i", quote(request.inputPath),
+            "-vn",
+            "-map", "0:a?",
+            "-c:a", audio.codec
+        )
+
+        if (audio == ProcessingConfig.AudioOutputFormat.WAV) {
+            command += listOf("-ar", "44100", "-ac", "2")
+        } else {
+            command += listOf("-b:a", bitrate!!)
+        }
+
+        if (request.config.stripMetadata) {
+            command += "-map_metadata"
+            command += "-1"
+        }
+
+        command += quote(request.outputPath)
+        return command.joinToString(" ")
+    }
+
     private fun buildMp4Command(
         request: ExportRequest,
         filters: List<String>,
@@ -199,14 +237,20 @@ object ExportCommandBuilder {
         outputSize: OutputSize,
         interpolationMode: ProcessingConfig.InterpolationMode,
         outputFormat: ProcessingConfig.OutputFormat,
-        timestampMillis: Long
+        timestampMillis: Long,
+        audioOutputFormat: ProcessingConfig.AudioOutputFormat = ProcessingConfig.AudioOutputFormat.MP3
     ): String {
         val baseName = sourceName.substringBeforeLast('.')
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_')
             .ifEmpty { "framegen" }
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(timestampMillis))
-        return "${baseName}_${interpolationMode.shortLabel.lowercase(Locale.US)}_${targetFps}fps_${outputSize.label.lowercase(Locale.US)}_${timestamp}.${outputFormat.extension}"
+        val extension = if (interpolationMode == ProcessingConfig.InterpolationMode.EXTRACT_AUDIO) {
+            audioOutputFormat.extension
+        } else {
+            outputFormat.extension
+        }
+        return "${baseName}_${interpolationMode.shortLabel.lowercase(Locale.US)}_${targetFps}fps_${outputSize.label.lowercase(Locale.US)}_${timestamp}.${extension}"
     }
 
     fun outputRelativePath(): String = Constants.OUTPUT_DIRECTORY

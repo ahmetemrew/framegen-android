@@ -83,6 +83,7 @@ fun MainScreen(
     val flip by viewModel.flip.collectAsState()
 
     val upscaleQuality by viewModel.upscaleQuality.collectAsState()
+    val audioOutputFormat by viewModel.audioOutputFormat.collectAsState()
 
     fun openVideo(uri: Uri) {
         context.startActivity(
@@ -242,6 +243,8 @@ fun MainScreen(
                         onSetFlip = viewModel::setFlip,
                         upscaleQuality = upscaleQuality,
                         onSetUpscaleQuality = viewModel::setUpscaleQuality,
+                        audioOutputFormat = audioOutputFormat,
+                        onSetAudioOutputFormat = viewModel::setAudioOutputFormat,
                         estimateLabel = viewModel.currentEstimate()?.let {
                             "${Formatters.formatFileSize(it.estimatedSizeBytes)} • yaklaşık ${Formatters.formatDuration(it.estimatedDurationMillis)}"
                         },

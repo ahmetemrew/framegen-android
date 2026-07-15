@@ -88,17 +88,19 @@ fun HomeRouteScreen(
     onSetFlip: (ProcessingConfig.FlipMode) -> Unit,
     upscaleQuality: ProcessingConfig.UpscaleQuality,
     onSetUpscaleQuality: (ProcessingConfig.UpscaleQuality) -> Unit,
+    audioOutputFormat: ProcessingConfig.AudioOutputFormat,
+    onSetAudioOutputFormat: (ProcessingConfig.AudioOutputFormat) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
     onOpenVideo: (Uri) -> Unit,
     onShareVideo: (Uri) -> Unit
 ) {
+    val isAudioMode = interpolationMode == ProcessingConfig.InterpolationMode.EXTRACT_AUDIO
     val exportEnabled = videoMetadata != null &&
-        targetFps != null &&
-        outputLabel != null &&
         processingState != ProcessingState.Preparing &&
-        processingState !is ProcessingState.Running
+        processingState !is ProcessingState.Running &&
+        (isAudioMode || (targetFps != null && outputLabel != null))
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -173,6 +175,14 @@ fun HomeRouteScreen(
                     )
                 }
             }
+            if (interpolationMode == ProcessingConfig.InterpolationMode.EXTRACT_AUDIO) {
+                item {
+                    AudioFormatCard(
+                        selectedFormat = audioOutputFormat,
+                        onFormatChanged = onSetAudioOutputFormat
+                    )
+                }
+            }
             item {
                 EditOptionsCard(
                     durationMillis = metadata.duration,
@@ -201,6 +211,7 @@ fun HomeRouteScreen(
                 qualityLabel = quality.label,
                 interpolationMode = interpolationMode,
                 outputFormat = outputFormat,
+                audioOutputFormat = audioOutputFormat,
                 presetTitle = selectedPreset?.title,
                 estimateLabel = estimateLabel,
                 enabled = exportEnabled,
@@ -460,6 +471,7 @@ private fun ExportActionCard(
     qualityLabel: String,
     interpolationMode: ProcessingConfig.InterpolationMode,
     outputFormat: ProcessingConfig.OutputFormat,
+    audioOutputFormat: ProcessingConfig.AudioOutputFormat,
     presetTitle: String?,
     estimateLabel: String?,
     enabled: Boolean,
@@ -525,6 +537,7 @@ private fun ExportActionCard(
                     when (interpolationMode) {
                         ProcessingConfig.InterpolationMode.AI -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "AI GIF oluştur" else "AI export başlat"
                         ProcessingConfig.InterpolationMode.UPSCALE -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Upscale GIF oluştur" else "Upscale başlat"
+                        ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> "${audioOutputFormat.label} ses çıkar"
                         else -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Hızlı GIF oluştur" else "Hızlı export başlat"
                     }
                 )
@@ -565,6 +578,51 @@ private fun UpscaleQualityCard(
             ) {
                 Text(
                     text = selectedQuality.description,
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioFormatCard(
+    selectedFormat: ProcessingConfig.AudioOutputFormat,
+    onFormatChanged: (ProcessingConfig.AudioOutputFormat) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Ses formatı", style = MaterialTheme.typography.titleLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProcessingConfig.AudioOutputFormat.entries.forEach { format ->
+                    FilterChip(
+                        selected = format == selectedFormat,
+                        onClick = { onFormatChanged(format) },
+                        label = { Text(format.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
+            }
+            val description = when (selectedFormat) {
+                ProcessingConfig.AudioOutputFormat.MP3 -> "Yaygın sıkıştırılmış ses formatı. Küçük dosya, geniş uyumluluk."
+                ProcessingConfig.AudioOutputFormat.M4A -> "Apple AAC formatı. Yüksek kalite ve iOS uyumluluğu."
+                ProcessingConfig.AudioOutputFormat.WAV -> "Sıkıştırılmamış ham ses. En yüksek kalite, en büyük dosya."
+            }
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            ) {
+                Text(
+                    text = description,
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.bodySmall
                 )

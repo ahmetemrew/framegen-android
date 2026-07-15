@@ -67,6 +67,12 @@ fun ExportsRouteScreen(
     val context = LocalContext.current
     val groupedHistory = remember(history) { groupHistoryByDate(history) }
 
+    fun shareLabel(mimeType: String): String = when {
+        mimeType.startsWith("image/") -> "GIF'i paylaş"
+        mimeType.startsWith("audio/") -> "Sesi paylaş"
+        else -> "Videoyu paylaş"
+    }
+
     fun openHistoryItem(uri: Uri, mimeType: String) {
         context.startActivity(
             Intent(Intent.ACTION_VIEW).apply {
@@ -84,7 +90,7 @@ fun ExportsRouteScreen(
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 },
-                if (mimeType.startsWith("image/")) "GIF'i paylaş" else "Videoyu paylaş"
+                shareLabel(mimeType)
             )
         )
     }
@@ -152,7 +158,11 @@ fun ExportsRouteScreen(
                 )
             }
             items(items) { export ->
-                val mimeType = if (export.isGif) "image/gif" else "video/mp4"
+                val mimeType = when {
+                    export.isGif -> "image/gif"
+                    export.isAudio -> export.mimeType.takeIf { it.isNotBlank() } ?: "audio/mpeg"
+                    else -> "video/mp4"
+                }
                 ExportHistoryCard(
                     item = export,
                     onOpenVideo = { openHistoryItem(export.uri, mimeType) },

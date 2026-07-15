@@ -45,6 +45,7 @@ class VideoExportPipeline(
             ProcessingConfig.InterpolationMode.AI -> exportAi(metadata, config, onProgress)
             ProcessingConfig.InterpolationMode.COMPRESS -> exportClassic(metadata, config, onProgress)
             ProcessingConfig.InterpolationMode.UPSCALE -> exportClassic(metadata, config, onProgress)
+            ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> exportAudio(metadata, config, onProgress)
         }
     }
 
@@ -416,6 +417,57 @@ class VideoExportPipeline(
         validateSession(session, "AI çıktı videosu kodlanamadı.")
     }
 
+    private suspend fun exportAudio(
+        metadata: VideoMetadata,
+        config: ProcessingConfig,
+        onProgress: (ProcessingState) -> Unit
+    ): ExportResult {
+        val workDir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val inputFile = File(workDir, "source_${System.currentTimeMillis()}_${metadata.name}")
+        val tempOutputFile = File(workDir, "output_${System.currentTimeMillis()}.${config.audioOutputFormat.extension}")
+
+        return try {
+            onProgress(ProcessingState.Running(0.05f, "Seçilen video kopyalanıyor", null))
+            copyInputVideo(metadata, inputFile)
+
+            val command = ExportCommandBuilder.build(
+                ExportRequest(
+                    inputPath = inputFile.absolutePath,
+                    outputPath = tempOutputFile.absolutePath,
+                    sourceDisplayName = metadata.name,
+                    sourceDurationMillis = metadata.duration,
+                    sourceWidth = metadata.width,
+                    sourceHeight = metadata.height,
+                    config = config
+                )
+            )
+
+            val session = executeCommandWithStats(
+                command = command,
+                sourceDurationMillis = metadata.duration,
+                stageLabel = "Ses çıkarılıyor",
+                onProgress = onProgress
+            )
+            validateSession(session, "Ses dosyası oluşturulamadı.")
+
+            onProgress(ProcessingState.Running(0.98f, "Galeriye kaydediliyor", null))
+            val displayName = ExportCommandBuilder.createOutputDisplayName(
+                sourceName = metadata.name,
+                targetFps = config.targetFps,
+                outputSize = config.outputSize,
+                interpolationMode = config.interpolationMode,
+                outputFormat = ProcessingConfig.OutputFormat.MP4,
+                timestampMillis = System.currentTimeMillis(),
+                audioOutputFormat = config.audioOutputFormat
+            )
+            val outputUri = publishToMediaStore(tempOutputFile, displayName, config.audioOutputFormat.mimeType)
+            ExportResult(outputUri, displayName)
+        } finally {
+            inputFile.delete()
+            tempOutputFile.delete()
+        }
+    }
+
     private fun encodeAiGif(
         inputPattern: String,
         effectiveFps: Float,
@@ -538,10 +590,10 @@ class VideoExportPipeline(
             }
         }
 
-        val collection = if (mimeType.startsWith("image/")) {
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        } else {
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        val collection = when {
+            mimeType.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            mimeType.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            else -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         }
 
         val uri = context.contentResolver.insert(collection, values)
