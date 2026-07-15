@@ -1,7 +1,7 @@
 # frameGEN - Durum Raporu
 
 **Tarih:** 2026-07-15  
-**Saat:** 08:18  
+**Saat:** 08:20  
 **Çalışma dizini:** `C:\Users\yavuz\Desktop\rastgele\frameGEN`
 
 ## Bu Oturumda Tamamlananlar
@@ -43,6 +43,12 @@ Son çalışma döngüsünde aşağıdaki özellikler eklendi, debug build ile d
 - Mod seçim kartında "Süper Yavaş" olarak görünür.
 - Slow motion modunda hedef FPS ve hız kontrolleri otomatik/kilitli olarak ayarlanır; kullanıcı bu değerleri değiştiremez.
 
+### 7. Otomatik Sistem Fontu Seçimi (Text Overlay)
+- `FontProvider` ile cihazdaki `/system/fonts/` dizinindeki yaygın font dosyaları kontrol edilir.
+- Text overlay (drawtext) için otomatik olarak okunabilir bir TTF fontu seçilir.
+- `ExportCommandBuilder` artık `fontfile='...'` parametresini drawtext filtresine ekler.
+- Böylece farklı cihazlarda font eksikliğinden kaynaklanan render hataları azaltılır.
+
 ## Debug Build Durumu
 
 Son başarılı debug build: **BUILD SUCCESSFUL** (25s).
@@ -71,6 +77,9 @@ ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
 5008ec1 docs: DURUM_RAPORU.md ekle
 5494b85 feat(ai): Süper Yavaş (Slow Motion) modu ekle - AI ile 4x yavas cekim
 02613f2 ux(slow-motion): Slow motion modunda FPS ve hiz kontrollerini kilitle
+f68938a docs: DURUM_RAPORU.md guncelle - slow motion UX iyilestirmeleri
+9a89755 docs: DURUM_RAPORU.md guncelle - release build basarili
+cc75b92 fix(overlay): Metin/altyazi icin cihazdaki sistem fontunu otomatik sec
 ```
 
 ## Bilinen Sınırlamalar ve Notlar
@@ -78,15 +87,13 @@ ad2d7f9 feat(ai-audio): RNNoise ile yerel AI ses gurultu azaltma ekle
 1. **RNNoise model yolu:** Model `assets` içindedir, ilk kullanımda cache'e kopyalanır. Eğer cihazda cache temizlenirse bir sonraki kullanımda tekrar kopyalanır.
 2. **FFmpeg arnndn desteği:** Kullanılan `ffmpeg-kit-full-gpl:6.0-2.LTS` paketinde `arnndn` filtresinin bulunduğu varsayılır. Gerçek cihazda test edilmemiştir; eğer FFmpegKit build'inde arnndn yoksa komut başarısız olur.
 3. **AI modunda GIF:** GIF çıktısı hâlâ eski yol ile üretilir; video filtreleri GIF'e uygulanmaz.
-4. **drawtext fontu:** Text overlay özelliği cihazda `/system/fonts/DroidSansFallback.ttf` gibi bir font dosyası bekler. Eğer bu font mevcut değilse drawtext filtresi başarısız olabilir.
-5. **Test:** Değişiklikler sadece debug build ile doğrulandı. Gerçek cihazda/uçtan uca test yapılmadı.
+4. **Test:** Değişiklikler sadece debug build ile doğrulandı. Release build de başarılı geçti. Gerçek cihazda/uçtan uca test yapılmadı.
 
 ## Sonraki Adım Önerileri
 
 - `VIBRATOR_SERVICE` deprecated uyarısını `VibratorManager` ile değiştir.
 - RNNoise ve video filtrelerini gerçek cihazda test et; arnndn filtresinin çalıştığını doğrula.
 - AI GIF çıktısına da video filtreleri uygula.
-- drawtext için cihazdan bir font dosyası otomatik seç (fontconfig yerine sabit font path).
 - Release APK imzalayarak Play Store'a yüklemeye hazır hale getir.
 
 ---
