@@ -16,6 +16,7 @@ import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingOptions
 import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.QueueState
+import com.frameinterpolator.data.model.TextOverlay
 import com.frameinterpolator.data.model.ThemeMode
 import com.frameinterpolator.data.model.VideoMetadata
 import com.frameinterpolator.data.repository.AppPreferencesRepository
@@ -101,6 +102,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _audioOutputFormat = MutableStateFlow(ProcessingConfig.AudioOutputFormat.MP3)
     val audioOutputFormat: StateFlow<ProcessingConfig.AudioOutputFormat> = _audioOutputFormat.asStateFlow()
+
+    private val _textOverlay = MutableStateFlow<TextOverlay?>(null)
+    val textOverlay: StateFlow<TextOverlay?> = _textOverlay.asStateFlow()
 
     private val _stripMetadata = MutableStateFlow(false)
     val stripMetadata: StateFlow<Boolean> = _stripMetadata.asStateFlow()
@@ -305,6 +309,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAudioOutputFormat(format: ProcessingConfig.AudioOutputFormat) {
         _audioOutputFormat.value = format
+    }
+
+    fun setTextOverlay(overlay: TextOverlay?) {
+        _textOverlay.value = overlay
     }
 
     fun validateCustomTargetFps(input: String): String? {
@@ -561,7 +569,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             upscaleQuality = _upscaleQuality.value,
             flip = _flip.value,
             stripMetadata = _stripMetadata.value,
-            audioOutputFormat = _audioOutputFormat.value
+            audioOutputFormat = _audioOutputFormat.value,
+            textOverlay = _textOverlay.value
         )
     }
 }

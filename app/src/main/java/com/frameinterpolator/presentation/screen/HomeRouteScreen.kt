@@ -29,9 +29,16 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +49,7 @@ import com.frameinterpolator.data.model.BuiltInPreset
 import com.frameinterpolator.data.model.OutputSize
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingState
+import com.frameinterpolator.data.model.TextOverlay
 import com.frameinterpolator.data.model.VideoMetadata
 import com.frameinterpolator.presentation.component.EditOptionsCard
 import com.frameinterpolator.presentation.component.FPSSelectorCard
@@ -90,6 +98,8 @@ fun HomeRouteScreen(
     onSetUpscaleQuality: (ProcessingConfig.UpscaleQuality) -> Unit,
     audioOutputFormat: ProcessingConfig.AudioOutputFormat,
     onSetAudioOutputFormat: (ProcessingConfig.AudioOutputFormat) -> Unit,
+    textOverlay: TextOverlay?,
+    onSetTextOverlay: (TextOverlay?) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
@@ -150,6 +160,12 @@ fun HomeRouteScreen(
                 OutputFormatCard(
                     selectedFormat = outputFormat,
                     onFormatSelected = onSetOutputFormat
+                )
+            }
+            item {
+                TextOverlayCard(
+                    overlay = textOverlay,
+                    onOverlayChanged = onSetTextOverlay
                 )
             }
             item {
@@ -460,6 +476,92 @@ private fun OutputFormatCard(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun TextOverlayCard(
+    overlay: TextOverlay?,
+    onOverlayChanged: (TextOverlay?) -> Unit
+) {
+    val current = overlay ?: TextOverlay(text = "", enabled = false)
+    var localText by remember(current.text) { mutableStateOf(current.text) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Metin / Altyazı", style = MaterialTheme.typography.titleLarge)
+                Switch(
+                    checked = current.enabled,
+                    onCheckedChange = { enabled ->
+                        onOverlayChanged(current.copy(enabled = enabled).takeIf { it.text.isNotBlank() || enabled })
+                    }
+                )
+            }
+
+            OutlinedTextField(
+                value = localText,
+                onValueChange = {
+                    localText = it
+                    onOverlayChanged(current.copy(text = it).takeIf { o -> o.text.isNotBlank() || o.enabled })
+                },
+                label = { Text("Görüntülenecek metin") },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = current.enabled,
+                singleLine = false,
+                minLines = 2
+            )
+
+            Text("Konum", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextOverlay.Position.entries.forEach { position ->
+                    FilterChip(
+                        selected = position == current.position,
+                        onClick = { onOverlayChanged(current.copy(position = position)) },
+                        label = { Text(position.label) },
+                        enabled = current.enabled,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
+            }
+
+            Text("Renk", style = MaterialTheme.typography.titleMedium)
+            val colors = listOf("white" to "Beyaz", "black" to "Siyah", "yellow" to "Sarı", "red" to "Kırmızı")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                colors.forEach { (value, label) ->
+                    FilterChip(
+                        selected = value == current.color,
+                        onClick = { onOverlayChanged(current.copy(color = value)) },
+                        label = { Text(label) },
+                        enabled = current.enabled,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
+            }
+
+            Text("Boyut: ${current.size}sp", style = MaterialTheme.typography.titleMedium)
+            Slider(
+                value = current.size.toFloat(),
+                onValueChange = { onOverlayChanged(current.copy(size = it.toInt())) },
+                valueRange = 12f..72f,
+                steps = 14,
+                enabled = current.enabled
+            )
         }
     }
 }

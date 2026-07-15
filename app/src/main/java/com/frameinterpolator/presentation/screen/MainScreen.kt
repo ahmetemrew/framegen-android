@@ -84,6 +84,7 @@ fun MainScreen(
 
     val upscaleQuality by viewModel.upscaleQuality.collectAsState()
     val audioOutputFormat by viewModel.audioOutputFormat.collectAsState()
+    val textOverlay by viewModel.textOverlay.collectAsState()
 
     fun openVideo(uri: Uri) {
         context.startActivity(
@@ -245,6 +246,8 @@ fun MainScreen(
                         onSetUpscaleQuality = viewModel::setUpscaleQuality,
                         audioOutputFormat = audioOutputFormat,
                         onSetAudioOutputFormat = viewModel::setAudioOutputFormat,
+                        textOverlay = textOverlay,
+                        onSetTextOverlay = viewModel::setTextOverlay,
                         estimateLabel = viewModel.currentEstimate()?.let {
                             "${Formatters.formatFileSize(it.estimatedSizeBytes)} • yaklaşık ${Formatters.formatDuration(it.estimatedDurationMillis)}"
                         },

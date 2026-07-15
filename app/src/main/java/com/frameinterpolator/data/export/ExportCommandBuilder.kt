@@ -2,6 +2,7 @@ package com.frameinterpolator.data.export
 
 import com.frameinterpolator.data.model.OutputSize
 import com.frameinterpolator.data.model.ProcessingConfig
+import com.frameinterpolator.data.model.TextOverlay
 import com.frameinterpolator.util.Constants
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -39,6 +40,7 @@ object ExportCommandBuilder {
                 }
                 appendRotationFilter(filters, request.config.rotation)
                 appendFlipFilter(filters, request.config.flip)
+                appendTextOverlayFilter(filters, request.config.textOverlay)
                 filters += "minterpolate=fps=${request.config.targetFps}"
 
                 when (request.config.outputFormat) {
@@ -57,6 +59,12 @@ object ExportCommandBuilder {
         flip.filter?.let { filters += it }
     }
 
+    private fun appendTextOverlayFilter(filters: MutableList<String>, overlay: TextOverlay?) {
+        if (overlay?.enabled != true || overlay.text.isBlank()) return
+        val escaped = overlay.text.replace("'", "\\'")
+        filters += "drawtext=text='$escaped':fontcolor=${overlay.color}:fontsize=${overlay.size}:x=${overlay.position.x}:y=${overlay.position.y}"
+    }
+
     private fun buildCompressCommand(
         request: ExportRequest,
         trimStartMs: Long,
@@ -70,6 +78,7 @@ object ExportCommandBuilder {
         }
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
+        appendTextOverlayFilter(filters, request.config.textOverlay)
 
         val command = mutableListOf(
             "-y",
@@ -117,6 +126,7 @@ object ExportCommandBuilder {
         filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=$flags"
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
+        appendTextOverlayFilter(filters, request.config.textOverlay)
 
         return when (request.config.outputFormat) {
             ProcessingConfig.OutputFormat.GIF -> buildGifCommand(request, filters, trimStartMs, trimEndMs)
@@ -172,6 +182,9 @@ object ExportCommandBuilder {
         val audioCodec = if (isWebM) "libopus" else "aac"
         val audioBitrate = if (isWebM) "128k" else "192k"
 
+        val videoFilters = filters.toMutableList()
+        appendTextOverlayFilter(videoFilters, request.config.textOverlay)
+
         val command = mutableListOf(
             "-y",
             "-ss", (trimStartMs / 1000.0).toString(),
@@ -186,7 +199,7 @@ object ExportCommandBuilder {
 
         command += listOf(
             "-map", "0:v:0",
-            "-vf", quote(filters.joinToString(",")),
+            "-vf", quote(videoFilters.joinToString(",")),
             "-c:v", videoCodec,
             "-preset", request.config.quality.preset,
             "-crf", request.config.quality.crf.toString(),

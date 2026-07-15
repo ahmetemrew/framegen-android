@@ -6,6 +6,24 @@ data class OutputSize(
     val label: String
 )
 
+data class TextOverlay(
+    val text: String,
+    val position: Position = Position.BOTTOM,
+    val size: Int = 24,
+    val color: String = "white",
+    val enabled: Boolean = false
+) {
+    enum class Position(
+        val label: String,
+        val x: String,
+        val y: String
+    ) {
+        TOP("Üst", "(w-text_w)/2", "24"),
+        CENTER("Orta", "(w-text_w)/2", "(h-text_h)/2"),
+        BOTTOM("Alt", "(w-text_w)/2", "h-24-text_h")
+    }
+}
+
 data class ProcessingConfig(
     val targetFps: Int,
     val outputSize: OutputSize,
@@ -21,7 +39,8 @@ data class ProcessingConfig(
     val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY,
     val flip: FlipMode = FlipMode.NONE,
     val stripMetadata: Boolean = false,
-    val audioOutputFormat: AudioOutputFormat = AudioOutputFormat.MP3
+    val audioOutputFormat: AudioOutputFormat = AudioOutputFormat.MP3,
+    val textOverlay: TextOverlay? = null
 ) {
     enum class FlipMode(
         val label: String,
