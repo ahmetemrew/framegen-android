@@ -74,7 +74,15 @@ object ExportCommandBuilder {
             "-y",
             "-ss", (trimStartMs / 1000.0).toString(),
             "-to", (trimEndMs / 1000.0).toString(),
-            "-i", quote(request.inputPath),
+            "-i", quote(request.inputPath)
+        )
+
+        if (request.config.stripMetadata) {
+            command += "-map_metadata"
+            command += "-1"
+        }
+
+        command += listOf(
             "-map", "0:v:0",
             "-c:v", "libx264",
             "-preset", request.config.quality.preset,
@@ -90,17 +98,10 @@ object ExportCommandBuilder {
         if (request.config.mute) {
             command += "-an"
         } else {
-            command += "-map"
-            command += "0:a?"
-            command += "-c:a"
-            command += "aac"
-            command += "-b:a"
-            command += "192k"
+            command += listOf("-map", "0:a?", "-c:a", "aac", "-b:a", "192k")
         }
 
-        command += "-movflags"
-        command += "+faststart"
-        command += quote(request.outputPath)
+        command += listOf("-movflags", "+faststart", quote(request.outputPath))
 
         return command.joinToString(" ")
     }
@@ -132,7 +133,15 @@ object ExportCommandBuilder {
             "-y",
             "-ss", (trimStartMs / 1000.0).toString(),
             "-to", (trimEndMs / 1000.0).toString(),
-            "-i", quote(request.inputPath),
+            "-i", quote(request.inputPath)
+        )
+
+        if (request.config.stripMetadata) {
+            command += "-map_metadata"
+            command += "-1"
+        }
+
+        command += listOf(
             "-map", "0:v:0",
             "-vf", quote(filters.joinToString(",")),
             "-c:v", "libx264",
@@ -144,17 +153,10 @@ object ExportCommandBuilder {
         if (request.config.mute) {
             command += "-an"
         } else {
-            command += "-map"
-            command += "0:a?"
-            command += "-c:a"
-            command += "aac"
-            command += "-b:a"
-            command += "192k"
+            command += listOf("-map", "0:a?", "-c:a", "aac", "-b:a", "192k")
         }
 
-        command += "-movflags"
-        command += "+faststart"
-        command += quote(request.outputPath)
+        command += listOf("-movflags", "+faststart", quote(request.outputPath))
 
         return command.joinToString(" ")
     }

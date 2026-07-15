@@ -391,9 +391,16 @@ class VideoExportPipeline(
             "-y",
             "-framerate", effectiveFps.toString(),
             "-i", quote(inputPattern),
-            "-i", quote(sourceVideo.absolutePath),
-            "-map", "0:v:0"
+            "-i", quote(sourceVideo.absolutePath)
         )
+
+        if (config.stripMetadata) {
+            command += "-map_metadata"
+            command += "-1"
+        }
+
+        command += "-map"
+        command += "0:v:0"
         command += audioArgs
         command += listOf(
             "-c:v", "libx264",

@@ -19,7 +19,8 @@ data class ProcessingConfig(
     val mute: Boolean = false,
     val rotation: Rotation = Rotation.NONE,
     val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY,
-    val flip: FlipMode = FlipMode.NONE
+    val flip: FlipMode = FlipMode.NONE,
+    val stripMetadata: Boolean = false
 ) {
     enum class FlipMode(
         val label: String,

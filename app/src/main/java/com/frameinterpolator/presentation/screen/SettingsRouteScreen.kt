@@ -56,6 +56,7 @@ fun SettingsRouteScreen(
     onColorSchemeChanged: (AppColorScheme) -> Unit,
     onDynamicColorsChanged: (Boolean) -> Unit,
     onKeepScreenOnChanged: (Boolean) -> Unit,
+    onStripMetadataChanged: (Boolean) -> Unit,
     onAutoShareChanged: (Boolean) -> Unit,
     onResetSettings: () -> Unit,
     onClearCache: () -> Unit
@@ -124,6 +125,13 @@ fun SettingsRouteScreen(
             body = "Export sırasında ekran kapanmasın.",
             checked = preferences.keepScreenOn,
             onCheckedChange = onKeepScreenOnChanged
+        )
+
+        SettingToggleCard(
+            title = "Meta verileri temizle",
+            body = "Çıktıdan konum, tarih, cihaz bilgisi gibi metadata'yı kaldır.",
+            checked = preferences.stripMetadata,
+            onCheckedChange = onStripMetadataChanged
         )
 
         Card(

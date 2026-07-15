@@ -9,6 +9,7 @@ data class AppPreferences(
     val colorScheme: com.frameinterpolator.presentation.theme.AppColorScheme = com.frameinterpolator.presentation.theme.AppColorScheme.TEAL,
     val dynamicColors: Boolean = false,
     val keepScreenOn: Boolean = true,
+    val stripMetadata: Boolean = false,
     val autoShareOnComplete: Boolean = false,
     val hasSeenOnboarding: Boolean = false
 )

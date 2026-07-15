@@ -99,6 +99,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _upscaleQuality = MutableStateFlow(ProcessingConfig.UpscaleQuality.QUALITY)
     val upscaleQuality: StateFlow<ProcessingConfig.UpscaleQuality> = _upscaleQuality.asStateFlow()
 
+    private val _stripMetadata = MutableStateFlow(false)
+    val stripMetadata: StateFlow<Boolean> = _stripMetadata.asStateFlow()
+
     private val _selectedPreset = MutableStateFlow<BuiltInPreset?>(null)
     val selectedPreset: StateFlow<BuiltInPreset?> = _selectedPreset.asStateFlow()
 
@@ -123,6 +126,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
                 _preferences.value = prefs
+                _stripMetadata.value = prefs.stripMetadata
                 if (_videoMetadata.value == null || !prefs.rememberLastSelections) {
                     _quality.value = prefs.defaultQuality
                     if (!prefs.rememberLastSelections) {
@@ -424,6 +428,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateStripMetadata(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updateStripMetadata(enabled)
+        }
+    }
+
     fun updateAutoShareOnComplete(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.updateAutoShareOnComplete(enabled)
@@ -528,7 +538,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             mute = _mute.value,
             rotation = _rotation.value,
             upscaleQuality = _upscaleQuality.value,
-            flip = _flip.value
+            flip = _flip.value,
+            stripMetadata = _stripMetadata.value
         )
     }
 }

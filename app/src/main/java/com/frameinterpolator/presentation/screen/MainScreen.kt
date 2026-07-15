@@ -291,6 +291,7 @@ fun MainScreen(
                         onColorSchemeChanged = viewModel::updateColorScheme,
                         onDynamicColorsChanged = viewModel::updateDynamicColors,
                         onKeepScreenOnChanged = viewModel::updateKeepScreenOn,
+                        onStripMetadataChanged = viewModel::updateStripMetadata,
                         onAutoShareChanged = viewModel::updateAutoShareOnComplete,
                         onResetSettings = viewModel::resetSettings,
                         onClearCache = viewModel::clearCache
