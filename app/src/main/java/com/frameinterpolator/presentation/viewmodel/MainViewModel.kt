@@ -192,6 +192,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun renameHistoryItem(uri: Uri, newDisplayName: String) {
+        viewModelScope.launch {
+            if (historyRepository.renameHistoryItem(uri, newDisplayName)) {
+                refreshHistory()
+            }
+        }
+    }
+
     fun refreshHistory() {
         viewModelScope.launch {
             _history.value = historyRepository.loadHistory()

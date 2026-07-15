@@ -24,6 +24,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,6 +57,7 @@ fun ExportsRouteScreen(
     onCancelExport: () -> Unit,
     onDismissProcessing: () -> Unit,
     onDeleteHistoryItem: (Uri) -> Unit,
+    onRenameHistoryItem: (Uri, String) -> Unit,
     onOpenVideo: (Uri) -> Unit,
     onShareVideo: (Uri) -> Unit,
     onOpenOutputFolder: () -> Unit
@@ -143,7 +145,8 @@ fun ExportsRouteScreen(
                 item = export,
                 onOpenVideo = { openHistoryItem(export.uri, mimeType) },
                 onShareVideo = { shareHistoryItem(export.uri, mimeType) },
-                onDelete = { onDeleteHistoryItem(export.uri) }
+                onDelete = { onDeleteHistoryItem(export.uri) },
+                onRename = { newName -> onRenameHistoryItem(export.uri, newName) }
             )
         }
         item { Spacer(modifier = Modifier.height(90.dp)) }
@@ -231,9 +234,18 @@ private fun ExportHistoryCard(
     item: ExportHistoryItem,
     onOpenVideo: (Uri) -> Unit,
     onShareVideo: (Uri) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onRename: (String) -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+
+    val extension = remember(item.displayName) {
+        item.displayName.substringAfterLast('.', "")
+    }
+    val baseName = remember(item.displayName) {
+        item.displayName.substringBeforeLast('.', item.displayName)
+    }
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -252,6 +264,40 @@ private fun ExportHistoryCard(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("İptal")
+                }
+            }
+        )
+    }
+
+    if (showRenameDialog) {
+        var newName by remember { mutableStateOf(baseName) }
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text("Yeniden adlandır") },
+            text = {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = { Text("Yeni dosya adı") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRenameDialog = false
+                        val finalName = if (extension.isNotBlank()) "$newName.$extension" else newName
+                        if (finalName.isNotBlank() && finalName != item.displayName) {
+                            onRename(finalName)
+                        }
+                    }
+                ) {
+                    Text("Kaydet")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) {
                     Text("İptal")
                 }
             }
@@ -288,6 +334,9 @@ private fun ExportHistoryCard(
                 }
                 OutlinedButton(onClick = { onShareVideo(item.uri) }) {
                     Text("Paylaş")
+                }
+                OutlinedButton(onClick = { showRenameDialog = true }) {
+                    Text("Ad")
                 }
                 OutlinedButton(onClick = { showDeleteDialog = true }) {
                     Text("Sil")

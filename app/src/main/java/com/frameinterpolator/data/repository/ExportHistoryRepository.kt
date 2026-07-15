@@ -1,6 +1,7 @@
 package com.frameinterpolator.data.repository
 
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
@@ -86,6 +87,15 @@ class ExportHistoryRepository(
     suspend fun deleteHistoryItem(uri: Uri): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             context.contentResolver.delete(uri, null, null) > 0
+        }.getOrDefault(false)
+    }
+
+    suspend fun renameHistoryItem(uri: Uri, newDisplayName: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, newDisplayName)
+            }
+            context.contentResolver.update(uri, values, null, null) > 0
         }.getOrDefault(false)
     }
 

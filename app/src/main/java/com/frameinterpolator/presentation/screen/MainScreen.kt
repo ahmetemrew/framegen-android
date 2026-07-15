@@ -296,6 +296,7 @@ fun MainScreen(
                         onCancelExport = viewModel::cancelProcessing,
                         onDismissProcessing = viewModel::resetProcessing,
                         onDeleteHistoryItem = viewModel::deleteHistoryItem,
+                        onRenameHistoryItem = viewModel::renameHistoryItem,
                         onOpenVideo = ::openVideo,
                         onShareVideo = ::shareVideo,
                         onOpenOutputFolder = ::openOutputFolder
