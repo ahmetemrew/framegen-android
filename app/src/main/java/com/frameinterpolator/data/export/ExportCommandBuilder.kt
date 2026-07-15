@@ -3,6 +3,7 @@ package com.frameinterpolator.data.export
 import com.frameinterpolator.data.model.OutputSize
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.TextOverlay
+import com.frameinterpolator.data.model.VideoFilter
 import com.frameinterpolator.util.Constants
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -38,6 +39,7 @@ object ExportCommandBuilder {
                 ) {
                     filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
                 }
+                appendVideoFilter(filters, request.config.videoFilter)
                 appendRotationFilter(filters, request.config.rotation)
                 appendFlipFilter(filters, request.config.flip)
                 appendTextOverlayFilter(filters, request.config.textOverlay)
@@ -59,6 +61,10 @@ object ExportCommandBuilder {
         flip.filter?.let { filters += it }
     }
 
+    private fun appendVideoFilter(filters: MutableList<String>, videoFilter: VideoFilter) {
+        videoFilter.toFilterString()?.let { filters += it }
+    }
+
     private fun appendTextOverlayFilter(filters: MutableList<String>, overlay: TextOverlay?) {
         if (overlay?.enabled != true || overlay.text.isBlank()) return
         val escaped = overlay.text.replace("'", "\\'")
@@ -76,6 +82,7 @@ object ExportCommandBuilder {
         ) {
             filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=lanczos"
         }
+        appendVideoFilter(filters, request.config.videoFilter)
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
         appendTextOverlayFilter(filters, request.config.textOverlay)
@@ -109,6 +116,9 @@ object ExportCommandBuilder {
             command += "-an"
         } else {
             command += listOf("-map", "0:a?", "-c:a", "aac", "-b:a", "192k")
+            if (request.config.normalizeAudio) {
+                command += listOf("-af", "loudnorm=I=-16:TP=-1.5:LRA=11")
+            }
         }
 
         command += listOf("-movflags", "+faststart", quote(request.outputPath))
@@ -124,6 +134,7 @@ object ExportCommandBuilder {
         val filters = mutableListOf<String>()
         val flags = request.config.upscaleQuality.scaleFlags
         filters += "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=$flags"
+        appendVideoFilter(filters, request.config.videoFilter)
         appendRotationFilter(filters, request.config.rotation)
         appendFlipFilter(filters, request.config.flip)
         appendTextOverlayFilter(filters, request.config.textOverlay)
@@ -160,6 +171,10 @@ object ExportCommandBuilder {
             command += listOf("-ar", "44100", "-ac", "2")
         } else {
             command += listOf("-b:a", bitrate!!)
+        }
+
+        if (request.config.normalizeAudio) {
+            command += listOf("-af", "loudnorm=I=-16:TP=-1.5:LRA=11")
         }
 
         if (request.config.stripMetadata) {
@@ -210,6 +225,9 @@ object ExportCommandBuilder {
             command += "-an"
         } else {
             command += listOf("-map", "0:a?", "-c:a", audioCodec, "-b:a", audioBitrate)
+            if (request.config.normalizeAudio) {
+                command += listOf("-af", "loudnorm=I=-16:TP=-1.5:LRA=11")
+            }
         }
 
         if (!isWebM) {

@@ -34,13 +34,16 @@ fun EditOptionsCard(
     speed: Float,
     reverse: Boolean,
     mute: Boolean,
+    normalizeAudio: Boolean,
     rotation: ProcessingConfig.Rotation,
     rotationEnabled: Boolean,
     flip: ProcessingConfig.FlipMode,
+    normalizeAudioEnabled: Boolean,
     onTrimChange: (Long, Long) -> Unit,
     onSpeedChange: (Float) -> Unit,
     onReverseChange: (Boolean) -> Unit,
     onMuteChange: (Boolean) -> Unit,
+    onNormalizeAudioChange: (Boolean) -> Unit,
     onRotationChange: (ProcessingConfig.Rotation) -> Unit,
     onFlipChange: (ProcessingConfig.FlipMode) -> Unit,
     modifier: Modifier = Modifier
@@ -202,6 +205,28 @@ fun EditOptionsCard(
                     )
                 }
                 Switch(checked = mute, onCheckedChange = onMuteChange)
+            }
+
+            if (normalizeAudioEnabled) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Ses normalize", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = "Ses seviyesini standartlara göre dengeler (EBU R128).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = normalizeAudio,
+                        onCheckedChange = onNormalizeAudioChange,
+                        enabled = !mute
+                    )
+                }
             }
         }
     }

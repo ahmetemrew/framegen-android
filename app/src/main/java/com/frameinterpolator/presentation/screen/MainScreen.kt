@@ -79,12 +79,14 @@ fun MainScreen(
     val speed by viewModel.speed.collectAsState()
     val reverse by viewModel.reverse.collectAsState()
     val mute by viewModel.mute.collectAsState()
+    val normalizeAudio by viewModel.normalizeAudio.collectAsState()
     val rotation by viewModel.rotation.collectAsState()
     val flip by viewModel.flip.collectAsState()
 
     val upscaleQuality by viewModel.upscaleQuality.collectAsState()
     val audioOutputFormat by viewModel.audioOutputFormat.collectAsState()
     val textOverlay by viewModel.textOverlay.collectAsState()
+    val videoFilter by viewModel.videoFilter.collectAsState()
 
     fun openVideo(uri: Uri) {
         context.startActivity(
@@ -239,6 +241,7 @@ fun MainScreen(
                         speed = speed,
                         reverse = reverse,
                         mute = mute,
+                        normalizeAudio = normalizeAudio,
                         rotation = rotation,
                         flip = flip,
                         onSetFlip = viewModel::setFlip,
@@ -248,6 +251,8 @@ fun MainScreen(
                         onSetAudioOutputFormat = viewModel::setAudioOutputFormat,
                         textOverlay = textOverlay,
                         onSetTextOverlay = viewModel::setTextOverlay,
+                        videoFilter = videoFilter,
+                        onSetVideoFilter = viewModel::setVideoFilter,
                         estimateLabel = viewModel.currentEstimate()?.let {
                             "${Formatters.formatFileSize(it.estimatedSizeBytes)} • yaklaşık ${Formatters.formatDuration(it.estimatedDurationMillis)}"
                         },
@@ -270,6 +275,7 @@ fun MainScreen(
                         onSetSpeed = viewModel::setSpeed,
                         onSetReverse = viewModel::setReverse,
                         onSetMute = viewModel::setMute,
+                        onSetNormalizeAudio = viewModel::setNormalizeAudio,
                         onSetRotation = viewModel::setRotation,
                         onStartProcessing = viewModel::startProcessing,
                         onCancelProcessing = viewModel::cancelProcessing,

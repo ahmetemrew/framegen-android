@@ -24,6 +24,32 @@ data class TextOverlay(
     }
 }
 
+data class VideoFilter(
+    val brightness: Float = 0f,
+    val contrast: Float = 1f,
+    val saturation: Float = 1f,
+    val sharpness: Float = 0f
+) {
+    val isActive: Boolean
+        get() = brightness != 0f || contrast != 1f || saturation != 1f || sharpness != 0f
+
+    fun toFilterString(): String? {
+        if (!isActive) return null
+        val parts = mutableListOf<String>()
+        if (brightness != 0f || contrast != 1f || saturation != 1f) {
+            val b = String.format(java.util.Locale.US, "%.2f", brightness)
+            val c = String.format(java.util.Locale.US, "%.2f", contrast)
+            val s = String.format(java.util.Locale.US, "%.2f", saturation)
+            parts += "eq=brightness=$b:contrast=$c:saturation=$s"
+        }
+        if (sharpness != 0f) {
+            val luma = String.format(java.util.Locale.US, "%.2f", sharpness.coerceIn(0f, 2f))
+            parts += "unsharp=3:3:$luma"
+        }
+        return parts.joinToString(",")
+    }
+}
+
 data class ProcessingConfig(
     val targetFps: Int,
     val outputSize: OutputSize,
@@ -40,7 +66,9 @@ data class ProcessingConfig(
     val flip: FlipMode = FlipMode.NONE,
     val stripMetadata: Boolean = false,
     val audioOutputFormat: AudioOutputFormat = AudioOutputFormat.MP3,
-    val textOverlay: TextOverlay? = null
+    val textOverlay: TextOverlay? = null,
+    val normalizeAudio: Boolean = false,
+    val videoFilter: VideoFilter = VideoFilter()
 ) {
     enum class FlipMode(
         val label: String,

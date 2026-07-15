@@ -18,6 +18,7 @@ import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.QueueState
 import com.frameinterpolator.data.model.TextOverlay
 import com.frameinterpolator.data.model.ThemeMode
+import com.frameinterpolator.data.model.VideoFilter
 import com.frameinterpolator.data.model.VideoMetadata
 import com.frameinterpolator.data.repository.AppPreferencesRepository
 import com.frameinterpolator.data.repository.ExportHistoryRepository
@@ -105,6 +106,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _textOverlay = MutableStateFlow<TextOverlay?>(null)
     val textOverlay: StateFlow<TextOverlay?> = _textOverlay.asStateFlow()
+
+    private val _normalizeAudio = MutableStateFlow(false)
+    val normalizeAudio: StateFlow<Boolean> = _normalizeAudio.asStateFlow()
+
+    private val _videoFilter = MutableStateFlow(VideoFilter())
+    val videoFilter: StateFlow<VideoFilter> = _videoFilter.asStateFlow()
 
     private val _stripMetadata = MutableStateFlow(false)
     val stripMetadata: StateFlow<Boolean> = _stripMetadata.asStateFlow()
@@ -313,6 +320,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setTextOverlay(overlay: TextOverlay?) {
         _textOverlay.value = overlay
+    }
+
+    fun setNormalizeAudio(enabled: Boolean) {
+        _normalizeAudio.value = enabled
+    }
+
+    fun setVideoFilter(filter: VideoFilter) {
+        _videoFilter.value = filter
     }
 
     fun validateCustomTargetFps(input: String): String? {
@@ -539,6 +554,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _rotation.value = ProcessingConfig.Rotation.NONE
             _upscaleQuality.value = ProcessingConfig.UpscaleQuality.QUALITY
             _flip.value = ProcessingConfig.FlipMode.NONE
+            _videoFilter.value = VideoFilter()
         }
     }
 
@@ -570,7 +586,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             flip = _flip.value,
             stripMetadata = _stripMetadata.value,
             audioOutputFormat = _audioOutputFormat.value,
-            textOverlay = _textOverlay.value
+            textOverlay = _textOverlay.value,
+            normalizeAudio = _normalizeAudio.value,
+            videoFilter = _videoFilter.value
         )
     }
 }

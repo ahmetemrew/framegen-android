@@ -34,6 +34,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +51,7 @@ import com.frameinterpolator.data.model.OutputSize
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.TextOverlay
+import com.frameinterpolator.data.model.VideoFilter
 import com.frameinterpolator.data.model.VideoMetadata
 import com.frameinterpolator.presentation.component.EditOptionsCard
 import com.frameinterpolator.presentation.component.FPSSelectorCard
@@ -73,6 +75,7 @@ fun HomeRouteScreen(
     speed: Float,
     reverse: Boolean,
     mute: Boolean,
+    normalizeAudio: Boolean,
     rotation: ProcessingConfig.Rotation,
     flip: ProcessingConfig.FlipMode,
     estimateLabel: String?,
@@ -92,6 +95,7 @@ fun HomeRouteScreen(
     onSetSpeed: (Float) -> Unit,
     onSetReverse: (Boolean) -> Unit,
     onSetMute: (Boolean) -> Unit,
+    onSetNormalizeAudio: (Boolean) -> Unit,
     onSetRotation: (ProcessingConfig.Rotation) -> Unit,
     onSetFlip: (ProcessingConfig.FlipMode) -> Unit,
     upscaleQuality: ProcessingConfig.UpscaleQuality,
@@ -100,6 +104,8 @@ fun HomeRouteScreen(
     onSetAudioOutputFormat: (ProcessingConfig.AudioOutputFormat) -> Unit,
     textOverlay: TextOverlay?,
     onSetTextOverlay: (TextOverlay?) -> Unit,
+    videoFilter: VideoFilter,
+    onSetVideoFilter: (VideoFilter) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
@@ -168,6 +174,14 @@ fun HomeRouteScreen(
                     onOverlayChanged = onSetTextOverlay
                 )
             }
+            if (!isAudioMode) {
+                item {
+                    VideoFiltersCard(
+                        filter = videoFilter,
+                        onFilterChanged = onSetVideoFilter
+                    )
+                }
+            }
             item {
                 ResolutionCard(
                     sourceWidth = metadata.width,
@@ -207,13 +221,16 @@ fun HomeRouteScreen(
                     speed = speed,
                     reverse = reverse,
                     mute = mute,
+                    normalizeAudio = normalizeAudio,
                     rotation = rotation,
                     rotationEnabled = interpolationMode != ProcessingConfig.InterpolationMode.AI,
                     flip = flip,
+                    normalizeAudioEnabled = !isAudioMode,
                     onTrimChange = onTrimChange,
                     onSpeedChange = onSetSpeed,
                     onReverseChange = onSetReverse,
                     onMuteChange = onSetMute,
+                    onNormalizeAudioChange = onSetNormalizeAudio,
                     onRotationChange = onSetRotation,
                     onFlipChange = onSetFlip
                 )
@@ -775,6 +792,93 @@ private fun InfoItem(label: String, value: String, modifier: Modifier = Modifier
             text = value,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun VideoFiltersCard(
+    filter: VideoFilter,
+    onFilterChanged: (VideoFilter) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Görüntü filtreleri", style = MaterialTheme.typography.titleLarge)
+                if (filter.isActive) {
+                    TextButton(onClick = { onFilterChanged(VideoFilter()) }) {
+                        Text("Sıfırla")
+                    }
+                }
+            }
+
+            VideoFilterSlider(
+                label = "Parlaklık",
+                value = filter.brightness,
+                valueRange = -0.5f..0.5f,
+                steps = 19,
+                onValueChange = { onFilterChanged(filter.copy(brightness = it)) }
+            )
+            VideoFilterSlider(
+                label = "Kontrast",
+                value = filter.contrast,
+                valueRange = 0.5f..1.5f,
+                steps = 19,
+                onValueChange = { onFilterChanged(filter.copy(contrast = it)) }
+            )
+            VideoFilterSlider(
+                label = "Doygunluk",
+                value = filter.saturation,
+                valueRange = 0f..2f,
+                steps = 19,
+                onValueChange = { onFilterChanged(filter.copy(saturation = it)) }
+            )
+            VideoFilterSlider(
+                label = "Keskinlik",
+                value = filter.sharpness,
+                valueRange = 0f..1.5f,
+                steps = 14,
+                onValueChange = { onFilterChanged(filter.copy(sharpness = it)) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun VideoFilterSlider(
+    label: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onValueChange: (Float) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = String.format(java.util.Locale.US, "%.2f", value),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            steps = steps
         )
     }
 }
