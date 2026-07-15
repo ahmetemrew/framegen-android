@@ -41,6 +41,8 @@ import com.frameinterpolator.data.model.ExportDiagnostics
 import com.frameinterpolator.data.model.ExportHistoryItem
 import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.QueueState
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
 import com.frameinterpolator.presentation.component.ProcessingCard
 import com.frameinterpolator.util.Formatters
 
@@ -63,6 +65,7 @@ fun ExportsRouteScreen(
     onOpenOutputFolder: () -> Unit
 ) {
     val context = LocalContext.current
+    val groupedHistory = remember(history) { groupHistoryByDate(history) }
 
     fun openHistoryItem(uri: Uri, mimeType: String) {
         context.startActivity(
@@ -139,15 +142,25 @@ fun ExportsRouteScreen(
                 }
             }
         }
-        items(history) { export ->
-            val mimeType = if (export.isGif) "image/gif" else "video/mp4"
-            ExportHistoryCard(
-                item = export,
-                onOpenVideo = { openHistoryItem(export.uri, mimeType) },
-                onShareVideo = { shareHistoryItem(export.uri, mimeType) },
-                onDelete = { onDeleteHistoryItem(export.uri) },
-                onRename = { newName -> onRenameHistoryItem(export.uri, newName) }
-            )
+        groupedHistory.forEach { (label, items) ->
+            item {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                )
+            }
+            items(items) { export ->
+                val mimeType = if (export.isGif) "image/gif" else "video/mp4"
+                ExportHistoryCard(
+                    item = export,
+                    onOpenVideo = { openHistoryItem(export.uri, mimeType) },
+                    onShareVideo = { shareHistoryItem(export.uri, mimeType) },
+                    onDelete = { onDeleteHistoryItem(export.uri) },
+                    onRename = { newName -> onRenameHistoryItem(export.uri, newName) }
+                )
+            }
         }
         item { Spacer(modifier = Modifier.height(90.dp)) }
     }
@@ -159,6 +172,31 @@ private fun QueuePanel(
     onSelectMultiple: () -> Unit,
     onClearQueue: () -> Unit
 ) {
+    var showClearDialog by remember { mutableStateOf(false) }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Bekleyenleri temizle") },
+            text = { Text("Sıradaki ${queueState.pendingItems.size} bekleyen işlem iptal edilecek. Emin misiniz?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                        onClearQueue()
+                    }
+                ) {
+                    Text("Temizle", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("Vazgeç")
+                }
+            }
+        )
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -178,7 +216,7 @@ private fun QueuePanel(
                     Text("Videolar ekle")
                 }
                 OutlinedButton(
-                    onClick = onClearQueue,
+                    onClick = { showClearDialog = true },
                     enabled = queueState.pendingItems.isNotEmpty()
                 ) {
                     Text("Bekleyenleri temizle")
@@ -344,4 +382,39 @@ private fun ExportHistoryCard(
             }
         }
     }
+}
+
+private fun groupHistoryByDate(history: List<ExportHistoryItem>): List<Pair<String, List<ExportHistoryItem>>> {
+    if (history.isEmpty()) return emptyList()
+
+    val calendar = Calendar.getInstance()
+    calendar.set(Calendar.HOUR_OF_DAY, 0)
+    calendar.set(Calendar.MINUTE, 0)
+    calendar.set(Calendar.SECOND, 0)
+    calendar.set(Calendar.MILLISECOND, 0)
+    val todayStart = calendar.timeInMillis
+    val yesterdayStart = todayStart - TimeUnit.DAYS.toMillis(1)
+    val weekStart = todayStart - TimeUnit.DAYS.toMillis(7)
+    val monthStart = todayStart - TimeUnit.DAYS.toMillis(30)
+
+    val groups = linkedMapOf(
+        "Bugün" to mutableListOf<ExportHistoryItem>(),
+        "Dün" to mutableListOf(),
+        "Bu hafta" to mutableListOf(),
+        "Bu ay" to mutableListOf(),
+        "Daha eski" to mutableListOf()
+    )
+
+    history.forEach { item ->
+        val label = when {
+            item.dateAddedMillis >= todayStart -> "Bugün"
+            item.dateAddedMillis >= yesterdayStart -> "Dün"
+            item.dateAddedMillis >= weekStart -> "Bu hafta"
+            item.dateAddedMillis >= monthStart -> "Bu ay"
+            else -> "Daha eski"
+        }
+        groups[label]?.add(item)
+    }
+
+    return groups.filter { it.value.isNotEmpty() }.toList()
 }
