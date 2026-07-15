@@ -129,6 +129,11 @@ object ExportCommandBuilder {
         trimStartMs: Long,
         trimEndMs: Long
     ): String {
+        val isWebM = request.config.outputFormat == ProcessingConfig.OutputFormat.WEBM
+        val videoCodec = if (isWebM) "libvpx-vp9" else "libx264"
+        val audioCodec = if (isWebM) "libopus" else "aac"
+        val audioBitrate = if (isWebM) "128k" else "192k"
+
         val command = mutableListOf(
             "-y",
             "-ss", (trimStartMs / 1000.0).toString(),
@@ -144,7 +149,7 @@ object ExportCommandBuilder {
         command += listOf(
             "-map", "0:v:0",
             "-vf", quote(filters.joinToString(",")),
-            "-c:v", "libx264",
+            "-c:v", videoCodec,
             "-preset", request.config.quality.preset,
             "-crf", request.config.quality.crf.toString(),
             "-pix_fmt", "yuv420p"
@@ -153,10 +158,14 @@ object ExportCommandBuilder {
         if (request.config.mute) {
             command += "-an"
         } else {
-            command += listOf("-map", "0:a?", "-c:a", "aac", "-b:a", "192k")
+            command += listOf("-map", "0:a?", "-c:a", audioCodec, "-b:a", audioBitrate)
         }
 
-        command += listOf("-movflags", "+faststart", quote(request.outputPath))
+        if (!isWebM) {
+            command += listOf("-movflags", "+faststart")
+        }
+
+        command += quote(request.outputPath)
 
         return command.joinToString(" ")
     }

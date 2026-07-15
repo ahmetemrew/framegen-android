@@ -442,6 +442,7 @@ private fun OutputFormatCard(
                     text = when (selectedFormat) {
                         ProcessingConfig.OutputFormat.MP4 -> "Standart video dosyası. Ses ve yüksek kalite desteği sunar."
                         ProcessingConfig.OutputFormat.MOV -> "Apple QuickTime formatı. Düzenleme yazılımlarıyla uyumludur."
+                        ProcessingConfig.OutputFormat.WEBM -> "WebM formatı. Web ve modern oynatıcılar için verimli kodek sunar."
                         ProcessingConfig.OutputFormat.GIF -> "Animasyonlu GIF. Sessizdir ve sosyal medya paylaşımları için uygundur."
                     },
                     modifier = Modifier.padding(12.dp),

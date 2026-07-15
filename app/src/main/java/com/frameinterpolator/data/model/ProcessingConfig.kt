@@ -105,6 +105,7 @@ data class ProcessingConfig(
     ) {
         MP4("mp4", "video/mp4", "MP4 Video"),
         MOV("mov", "video/quicktime", "MOV Video"),
+        WEBM("webm", "video/webm", "WebM Video"),
         GIF("gif", "image/gif", "Animasyon GIF")
     }
 }
