@@ -232,11 +232,17 @@ class VideoExportPipeline(
             file.name.startsWith("frame_") && file.name.endsWith(".png")
         }?.sortedBy { it.name } ?: emptyList()
 
+        val debugDir = File(context.cacheDir, "lumino_debug").apply { mkdirs() }
         frameFiles.forEachIndexed { index, frameFile ->
             coroutineContext.ensureActive()
 
             val sourceBitmap = BitmapFactory.decodeFile(frameFile.absolutePath)
                 ?: throw ExportFailedException("Kare okunamadı: ${frameFile.name}", null)
+
+            if (index == 0) {
+                saveDebugBitmap(debugDir, "01_source.png", sourceBitmap)
+                logBitmapStats("source", sourceBitmap)
+            }
 
             val upscaledBitmap = realesrgan.upscale(sourceBitmap)
                 ?: run {
@@ -244,12 +250,22 @@ class VideoExportPipeline(
                     throw ExportFailedException("AI upscale başarısız: ${frameFile.name}", null)
                 }
 
+            if (index == 0) {
+                saveDebugBitmap(debugDir, "02_upscaled.png", upscaledBitmap)
+                logBitmapStats("upscaled", upscaledBitmap)
+            }
+
             val finalBitmap = if (upscaledBitmap.width != targetWidth || upscaledBitmap.height != targetHeight) {
                 Bitmap.createScaledBitmap(upscaledBitmap, targetWidth, targetHeight, true).also {
                     upscaledBitmap.recycle()
                 }
             } else {
                 upscaledBitmap
+            }
+
+            if (index == 0) {
+                saveDebugBitmap(debugDir, "03_final.png", finalBitmap)
+                logBitmapStats("final", finalBitmap)
             }
 
             sourceBitmap.recycle()
@@ -336,6 +352,40 @@ class VideoExportPipeline(
             }
         )
         continuation.invokeOnCancellation { session.cancel() }
+    }
+
+    private fun saveDebugBitmap(debugDir: File, name: String, bitmap: Bitmap) {
+        try {
+            FileOutputStream(File(debugDir, name)).use { output ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+            }
+            Log.i("LuminoDebug", "Saved debug frame: ${File(debugDir, name).absolutePath}")
+        } catch (e: Exception) {
+            Log.e("LuminoDebug", "Failed to save debug frame $name", e)
+        }
+    }
+
+    private fun logBitmapStats(label: String, bitmap: Bitmap) {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        var nonZero = 0
+        var sumR = 0L
+        var sumG = 0L
+        var sumB = 0L
+        pixels.forEach { pixel ->
+            val r = (pixel shr 16) and 0xFF
+            val g = (pixel shr 8) and 0xFF
+            val b = pixel and 0xFF
+            sumR += r
+            sumG += g
+            sumB += b
+            if (r != 0 || g != 0 || b != 0) nonZero++
+        }
+        val count = pixels.size.toLong()
+        Log.i(
+            "LuminoDebug",
+            "$label bitmap ${bitmap.width}x${bitmap.height}: nonZero=$nonZero/${pixels.size}, avgRGB=(${sumR / count},${sumG / count},${sumB / count})"
+        )
     }
 
     private fun hasEnoughStorage(metadata: VideoMetadata, outputSize: OutputSize): Boolean {

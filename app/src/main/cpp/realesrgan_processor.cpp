@@ -92,7 +92,11 @@ Java_com_frameinterpolator_data_local_RealESRGANProcessor_nativeUpscale(
         return nullptr;
     }
 
-    LOGI("Upscaled output size: %dx%d", out.w, out.h);
+    LOGI("Upscaled output size: %dx%d, elemsize=%zu, elempack=%d", out.w, out.h, out.elemsize, out.elempack);
+    if (!out.empty()) {
+        const float* ptr = out.channel(0);
+        LOGI("Output sample pixel[0]=(%.3f, %.3f, %.3f)", ptr[0], out.c > 1 ? out.channel(1)[0] : 0.f, out.c > 2 ? out.channel(2)[0] : 0.f);
+    }
 
     // Create output bitmap
     jclass bitmapClass = env->FindClass("android/graphics/Bitmap");
