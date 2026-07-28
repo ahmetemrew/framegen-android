@@ -52,7 +52,7 @@ fun OnboardingScreen(
         OnboardingPage(
             icon = Icons.Default.Speed,
             title = "Daha akıcı video",
-            body = "AI destekli RIFE motoruyla kaynak FPS'den 60, 120 FPS'ye kadar kare hızı arttır."
+            body = "Gelişmiş kare interpolasyonuyla videonu 60, 120 FPS'ye kadar akıcı hale getir."
         ),
         OnboardingPage(
             icon = Icons.Default.Hd,

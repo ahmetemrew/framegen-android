@@ -30,8 +30,7 @@ object ExportCommandBuilder {
 
         return buildMp4Command(
             request = request,
-            filters = filters,
-            stageLabel = "Kare hızı arttırılıyor"
+            filters = filters
         )
     }
 
@@ -43,40 +42,13 @@ object ExportCommandBuilder {
 
         return buildMp4Command(
             request = request,
-            filters = filters,
-            stageLabel = "Upscale ediliyor"
+            filters = filters
         )
-    }
-
-    fun buildAiInterpolationCommand(
-        request: ExportRequest,
-        framePattern: String,
-        targetFps: Int
-    ): String {
-        val command = mutableListOf(
-            "-y",
-            "-framerate", targetFps.toString(),
-            "-i", quote(framePattern),
-            "-i", quote(request.inputPath),
-            "-map", "0:v:0",
-            "-map", "1:a?",
-            "-c:v", "libx264",
-            "-preset", request.config.quality.preset,
-            "-crf", request.config.quality.crf.toString(),
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "192k",
-            "-movflags", "+faststart",
-            "-shortest",
-            quote(request.outputPath)
-        )
-        return command.joinToString(" ")
     }
 
     private fun buildMp4Command(
         request: ExportRequest,
-        filters: List<String>,
-        stageLabel: String
+        filters: List<String>
     ): String {
         val command = mutableListOf(
             "-y",
@@ -106,7 +78,7 @@ object ExportCommandBuilder {
         val baseName = sourceName.substringBeforeLast('.')
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_')
-            .ifEmpty { "frameforge" }
+            .ifEmpty { "lumino" }
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(timestampMillis))
         val modeLabel = when (mode) {
             ProcessingConfig.Mode.INTERPOLATE -> "smooth"

@@ -280,7 +280,7 @@ private fun AboutCard() {
                 tint = AccentBlue
             )
             Text(
-                text = "FrameForge",
+                text = "Lumino",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold
             )

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.frameGEN.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Lumino.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background_light</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_background_light</item>
-        <item name="postSplashScreenTheme">@style/Theme.frameGEN.Main</item>
+        <item name="postSplashScreenTheme">@style/Theme.Lumino.Main</item>
     </style>
 
-    <style name="Theme.frameGEN.Main" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Lumino.Main" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

@@ -10,6 +10,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-rtti -fno-exceptions -Ofast -fopenmp")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Ofast -fopenmp")
 
+# 16 KB page-size alignment for Android 15+
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
+
 # NCNN paths
 set(NCNN_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ncnn)
 set(NCNN_INCLUDE_DIR ${NCNN_DIR}/include)

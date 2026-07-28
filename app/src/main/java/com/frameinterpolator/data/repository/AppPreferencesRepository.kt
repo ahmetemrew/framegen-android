@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
-private val Context.appPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(name = "frameforge_preferences")
+private val Context.appPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(name = "lumino_preferences")
 
 class AppPreferencesRepository(
     private val context: Context

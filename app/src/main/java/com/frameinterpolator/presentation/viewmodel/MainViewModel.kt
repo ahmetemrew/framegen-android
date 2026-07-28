@@ -4,7 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.frameinterpolator.data.export.ForegroundVideoExportRepository
+import com.frameinterpolator.data.export.InProcessVideoExportRepository
 import com.frameinterpolator.data.export.VideoExportRepository
 import com.frameinterpolator.data.model.AppPreferences
 import com.frameinterpolator.data.model.ExportHistoryItem
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val videoRepository = VideoRepository(application)
-    private val exportRepository: VideoExportRepository = ForegroundVideoExportRepository(application)
+    private val exportRepository: VideoExportRepository = InProcessVideoExportRepository(application, viewModelScope)
     private val preferencesRepository = AppPreferencesRepository(application)
     private val historyRepository = ExportHistoryRepository(application)
 
@@ -56,9 +56,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _upscaleQuality = MutableStateFlow(ProcessingConfig.UpscaleQuality.QUALITY)
     val upscaleQuality: StateFlow<ProcessingConfig.UpscaleQuality> = _upscaleQuality.asStateFlow()
-
-    private val _interpolationEngine = MutableStateFlow(ProcessingConfig.InterpolationEngine.AI)
-    val interpolationEngine: StateFlow<ProcessingConfig.InterpolationEngine> = _interpolationEngine.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -122,10 +119,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setUpscaleQuality(quality: ProcessingConfig.UpscaleQuality) {
         _upscaleQuality.value = quality
-    }
-
-    fun setInterpolationEngine(engine: ProcessingConfig.InterpolationEngine) {
-        _interpolationEngine.value = engine
     }
 
     fun startProcessing() {
@@ -256,7 +249,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _targetFps.value = availableFps.firstOrNull()
             _quality.value = _preferences.value.defaultQuality
             _upscaleQuality.value = ProcessingConfig.UpscaleQuality.QUALITY
-            _interpolationEngine.value = ProcessingConfig.InterpolationEngine.AI
         }
     }
 
@@ -269,8 +261,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             outputSize = _outputSize.value ?: fallbackSize,
             quality = _quality.value,
             mode = _mode.value,
-            upscaleQuality = _upscaleQuality.value,
-            interpolationEngine = _interpolationEngine.value
+            upscaleQuality = _upscaleQuality.value
         )
     }
 }

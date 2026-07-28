@@ -52,7 +52,6 @@ fun MainScreen(
     val outputSize by viewModel.outputSize.collectAsState()
     val quality by viewModel.quality.collectAsState()
     val upscaleQuality by viewModel.upscaleQuality.collectAsState()
-    val interpolationEngine by viewModel.interpolationEngine.collectAsState()
 
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -87,14 +86,14 @@ fun MainScreen(
     }
 
     fun openOutputFolder() {
-        val folderUri = Uri.parse("content://com.android.externalstorage.documents/document/primary:Movies/FrameForge")
+        val folderUri = Uri.parse("content://com.android.externalstorage.documents/document/primary:Movies/Lumino")
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(folderUri, "vnd.android.document/directory")
         }
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Çıktı klasörü: Movies/FrameForge", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Çıktı klasörü: Movies/Lumino", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -110,7 +109,7 @@ fun MainScreen(
                 ),
                 title = {
                     Text(
-                        text = "FrameForge",
+                        text = "Lumino",
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
@@ -152,7 +151,6 @@ fun MainScreen(
                         outputSize = outputSize,
                         quality = quality,
                         upscaleQuality = upscaleQuality,
-                        interpolationEngine = interpolationEngine,
                         availableFps = viewModel.getAvailableTargetFps(),
                         availableSizes = viewModel.getAvailableOutputSizes(),
                         onSelectVideo = ::selectVideo,
@@ -161,7 +159,6 @@ fun MainScreen(
                         onOutputSizeChange = viewModel::setOutputSize,
                         onQualityChange = viewModel::setQuality,
                         onUpscaleQualityChange = viewModel::setUpscaleQuality,
-                        onInterpolationEngineChange = viewModel::setInterpolationEngine,
                         onStartProcessing = viewModel::startProcessing,
                         onCancelProcessing = viewModel::cancelProcessing,
                         onDismissProcessing = viewModel::resetProcessing,

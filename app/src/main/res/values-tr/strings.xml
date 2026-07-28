@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">FrameForge</string>
+    <string name="app_name">Lumino</string>
     <string name="export_notification_title">Video iyileştirme sürüyor</string>
     <string name="notification_preparing">Hazırlanıyor</string>
     <string name="notification_saved">Galeriye kaydedildi</string>

@@ -9,8 +9,7 @@ data class ProcessingConfig(
     val outputSize: OutputSize,
     val quality: QualityPreset,
     val mode: Mode = Mode.INTERPOLATE,
-    val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY,
-    val interpolationEngine: InterpolationEngine = InterpolationEngine.AI
+    val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY
 ) : Parcelable {
     enum class Mode(
         val label: String,
@@ -38,10 +37,5 @@ data class ProcessingConfig(
         QUALITY("Kaliteli", "lanczos")
     }
 
-    enum class InterpolationEngine(
-        val label: String
-    ) {
-        AI("AI (RIFE)"),
-        FAST("Hızlı")
-    }
+
 }

@@ -2,7 +2,7 @@ package com.frameinterpolator.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-// FrameForge Premium Dark Palette
+// Lumino Premium Dark Palette
 val DeepBlack = Color(0xFF0A0A0F)
 val ElevatedBlack = Color(0xFF13131A)
 val SurfaceDark = Color(0xFF1C1C24)

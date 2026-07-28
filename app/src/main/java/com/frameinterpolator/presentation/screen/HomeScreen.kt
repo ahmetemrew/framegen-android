@@ -73,7 +73,6 @@ fun HomeScreen(
     outputSize: OutputSize?,
     quality: ProcessingConfig.QualityPreset,
     upscaleQuality: ProcessingConfig.UpscaleQuality,
-    interpolationEngine: ProcessingConfig.InterpolationEngine,
     availableFps: List<Int>,
     availableSizes: List<OutputSize>,
     onSelectVideo: () -> Unit,
@@ -82,7 +81,6 @@ fun HomeScreen(
     onOutputSizeChange: (OutputSize) -> Unit,
     onQualityChange: (ProcessingConfig.QualityPreset) -> Unit,
     onUpscaleQualityChange: (ProcessingConfig.UpscaleQuality) -> Unit,
-    onInterpolationEngineChange: (ProcessingConfig.InterpolationEngine) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
@@ -125,14 +123,12 @@ fun HomeScreen(
                     outputSize = outputSize,
                     quality = quality,
                     upscaleQuality = upscaleQuality,
-                    interpolationEngine = interpolationEngine,
                     availableFps = availableFps,
                     availableSizes = availableSizes,
                     onTargetFpsChange = onTargetFpsChange,
                     onOutputSizeChange = onOutputSizeChange,
                     onQualityChange = onQualityChange,
-                    onUpscaleQualityChange = onUpscaleQualityChange,
-                    onInterpolationEngineChange = onInterpolationEngineChange
+                    onUpscaleQualityChange = onUpscaleQualityChange
                 )
             }
         }
@@ -171,7 +167,7 @@ private fun HeaderText() {
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
-            text = "Kare hızını AI ile arttır veya çözünürlüğü yükselt. Tümü cihazında, offline.",
+            text = "Videonu daha akıcı hale getir veya çözünürlüğü yükselt. Tümü cihazında, offline.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -384,14 +380,12 @@ private fun OptionsPanel(
     outputSize: OutputSize?,
     quality: ProcessingConfig.QualityPreset,
     upscaleQuality: ProcessingConfig.UpscaleQuality,
-    interpolationEngine: ProcessingConfig.InterpolationEngine,
     availableFps: List<Int>,
     availableSizes: List<OutputSize>,
     onTargetFpsChange: (Int) -> Unit,
     onOutputSizeChange: (OutputSize) -> Unit,
     onQualityChange: (ProcessingConfig.QualityPreset) -> Unit,
-    onUpscaleQualityChange: (ProcessingConfig.UpscaleQuality) -> Unit,
-    onInterpolationEngineChange: (ProcessingConfig.InterpolationEngine) -> Unit
+    onUpscaleQualityChange: (ProcessingConfig.UpscaleQuality) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         AnimatedContent(targetState = mode, label = "options") { currentMode ->
@@ -405,17 +399,6 @@ private fun OptionsPanel(
                                         selected = targetFps == fps,
                                         onClick = { onTargetFpsChange(fps) },
                                         label = "$fps FPS"
-                                    )
-                                }
-                            }
-                        }
-                        OptionSection(title = "Motor") {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(ProcessingConfig.InterpolationEngine.entries) { engine ->
-                                    SelectableChip(
-                                        selected = interpolationEngine == engine,
-                                        onClick = { onInterpolationEngineChange(engine) },
-                                        label = engine.label
                                     )
                                 }
                             }

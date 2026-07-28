@@ -5,55 +5,44 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- frameGEN logo: film strip with motion/AI spark -->
-    <!-- Film strip outer frame -->
+    <!-- Glow rays -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,30 L30,78 L78,78 L78,30 Z M34,34 L74,34 L74,74 L34,74 Z"/>
+        android:fillColor="#FF7B61FF"
+        android:pathData="M52,14 L56,14 L55,26 L53,26 Z" />
+    <path
+        android:fillColor="#FF7B61FF"
+        android:pathData="M52,82 L56,82 L55,94 L53,94 Z" />
+    <path
+        android:fillColor="#FF7B61FF"
+        android:pathData="M14,52 L14,56 L26,55 L26,53 Z" />
+    <path
+        android:fillColor="#FF7B61FF"
+        android:pathData="M82,52 L82,56 L94,55 L94,53 Z" />
+    <path
+        android:fillColor="#FF00D9FF"
+        android:pathData="M28,28 L31,31 L40,22 L37,19 Z" />
+    <path
+        android:fillColor="#FF00D9FF"
+        android:pathData="M80,28 L77,31 L68,22 L71,19 Z" />
+    <path
+        android:fillColor="#FF00D9FF"
+        android:pathData="M28,80 L31,77 L40,86 L37,89 Z" />
+    <path
+        android:fillColor="#FF00D9FF"
+        android:pathData="M80,80 L77,77 L68,86 L71,89 Z" />
 
-    <!-- Film perforations left (knock-out via background color) -->
+    <!-- Central diamond -->
     <path
-        android:fillColor="#005F73"
-        android:pathData="M30,38 L30,44 L34,44 L34,38 Z"/>
-    <path
-        android:fillColor="#005F73"
-        android:pathData="M30,52 L30,58 L34,58 L34,52 Z"/>
-    <path
-        android:fillColor="#005F73"
-        android:pathData="M30,66 L30,72 L34,72 L34,66 Z"/>
+        android:fillColor="#FF7B61FF"
+        android:pathData="M54,28 L80,54 L54,80 L28,54 Z" />
 
-    <!-- Film perforations right -->
+    <!-- Inner bright core -->
     <path
-        android:fillColor="#005F73"
-        android:pathData="M74,38 L74,44 L78,44 L78,38 Z"/>
-    <path
-        android:fillColor="#005F73"
-        android:pathData="M74,52 L74,58 L78,58 L78,52 Z"/>
-    <path
-        android:fillColor="#005F73"
-        android:pathData="M74,66 L74,72 L78,72 L78,66 Z"/>
+        android:fillColor="#FF00D9FF"
+        android:pathData="M54,36 L72,54 L54,72 L36,54 Z" />
 
-    <!-- Center frames divider -->
+    <!-- L letter -->
     <path
-        android:fillColor="#FF9B71"
-        android:pathData="M52,34 L56,34 L56,74 L52,74 Z"/>
-
-    <!-- AI / motion spark -->
-    <path
-        android:fillColor="#FF9B71"
-        android:pathData="M60,42 L58,54 L62,54 L56,66 L58,54 L54,54 Z"/>
-
-    <!-- Speed lines -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.7"
-        android:pathData="M38,45 L48,45 L48,47 L38,47 Z"/>
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.7"
-        android:pathData="M38,53 L48,53 L48,55 L38,55 Z"/>
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.7"
-        android:pathData="M38,61 L48,61 L48,63 L38,63 Z"/>
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,44 L52,44 L52,58 L64,58 L64,62 L48,62 Z" />
 </vector>

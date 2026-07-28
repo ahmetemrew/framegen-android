@@ -133,9 +133,9 @@ public:
             in1_resized = in1.clone();
         }
 
-        // Normalize to [-1, 1] - RIFE expects this range
-        const float norm_vals[3] = {1.f / 127.5f, 1.f / 127.5f, 1.f / 127.5f};
-        const float mean_vals[3] = {127.5f, 127.5f, 127.5f};
+        // Normalize to [0, 1] - RIFE v4.6 expects pixel values in this range
+        const float norm_vals[3] = {1.f / 255.f, 1.f / 255.f, 1.f / 255.f};
+        const float mean_vals[3] = {0.f, 0.f, 0.f};
         in0_resized.substract_mean_normalize(mean_vals, norm_vals);
         in1_resized.substract_mean_normalize(mean_vals, norm_vals);
 
@@ -206,63 +206,24 @@ public:
             vkdev->reclaim_blob_allocator(blob_vkallocator);
             vkdev->reclaim_staging_allocator(staging_vkallocator);
 
-            // Denormalize
+            // Denormalize from [0, 1] back to [0, 255]
             ncnn::Mat out_denorm = out_cpu.clone();
             for (int c = 0; c < out_denorm.c; c++) {
                 float* ptr = out_denorm.channel(c);
                 int size = out_denorm.w * out_denorm.h;
                 for (int i = 0; i < size; i++) {
-                    ptr[i] = (ptr[i] + 1.f) * 127.5f; // Convert from [-1,1] to [0,255]
+                    ptr[i] = ptr[i] * 255.f;
                 }
             }
 
             // If we resized the input, resize the output back to original size
-            ncnn::Mat final_output;
             if (out_denorm.w != w || out_denorm.h != h) {
                 LOGI("Resizing output from %dx%d back to original %dx%d", out_denorm.w, out_denorm.h, w, h);
-                ncnn::resize_bilinear(out_denorm, final_output, w, h);
+                ncnn::resize_bilinear(out_denorm, out, w, h);
             } else {
-                final_output = out_denorm;
+                out = out_denorm;
             }
-            
-            // Apply basic post-processing to enhance output quality
-            // Slight sharpening to counteract any blur from interpolation
-            const int fw = final_output.w;
-            const int fh = final_output.h;
-            const int fc = final_output.c;
-            
-            if (fw >= 3 && fh >= 3) {
-                ncnn::Mat sharpened = final_output.clone();
-                
-                for (int ch = 0; ch < fc; ch++) {
-                    float* ptr = final_output.channel(ch);
-                    float* out_ptr = sharpened.channel(ch);
-                    
-                    for (int y = 1; y < fh-1; y++) {
-                        for (int x = 1; x < fw-1; x++) {
-                            // Apply sharpening kernel
-                            float center = ptr[y * fw + x] * 5.0f;
-                            float top = ptr[(y-1) * fw + x] * -1.0f;
-                            float bottom = ptr[(y+1) * fw + x] * -1.0f;
-                            float left = ptr[y * fw + (x-1)] * -1.0f;
-                            float right = ptr[y * fw + (x+1)] * -1.0f;
-                            
-                            float result = center + top + bottom + left + right;
-                            
-                            // Clamp to valid range [0, 255]
-                            if (result < 0.0f) result = 0.0f;
-                            if (result > 255.0f) result = 255.0f;
-                            
-                            out_ptr[y * fw + x] = result;
-                        }
-                    }
-                }
-                
-                out = sharpened;
-            } else {
-                out = final_output;
-            }
-            
+
             return 0;
         }
         #endif
@@ -289,65 +250,24 @@ public:
         }
         LOGI("Output extracted: %dx%dx%d", out_cpu.w, out_cpu.h, out_cpu.c);
 
-        // Denormalize back to [0, 255] from [-1, 1]
+        // Denormalize from [0, 1] back to [0, 255]
         ncnn::Mat out_denorm = out_cpu.clone();
-
-        // Convert from [-1, 1] to [0, 255]
         for (int c = 0; c < out_denorm.c; c++) {
             float* ptr = out_denorm.channel(c);
             int size = out_denorm.w * out_denorm.h;
             for (int i = 0; i < size; i++) {
-                ptr[i] = (ptr[i] + 1.f) * 127.5f; // Convert from [-1,1] to [0,255]
+                ptr[i] = ptr[i] * 255.f;
             }
         }
 
         // If we resized the input, resize the output back to original size
-        ncnn::Mat final_output;
         if (out_denorm.w != w || out_denorm.h != h) {
             LOGI("Resizing output from %dx%d back to original %dx%d", out_denorm.w, out_denorm.h, w, h);
-            ncnn::resize_bilinear(out_denorm, final_output, w, h);
+            ncnn::resize_bilinear(out_denorm, out, w, h);
         } else {
-            final_output = out_denorm;
+            out = out_denorm;
         }
-        
-        // Apply basic post-processing to enhance output quality
-        // Slight sharpening to counteract any blur from interpolation
-        const int fw = final_output.w;
-        const int fh = final_output.h;
-        const int fc = final_output.c;
-        
-        if (fw >= 3 && fh >= 3) {
-            ncnn::Mat sharpened = final_output.clone();
-            
-            for (int ch = 0; ch < fc; ch++) {
-                float* ptr = final_output.channel(ch);
-                float* out_ptr = sharpened.channel(ch);
-                
-                for (int y = 1; y < fh-1; y++) {
-                    for (int x = 1; x < fw-1; x++) {
-                        // Apply sharpening kernel
-                        float center = ptr[y * fw + x] * 5.0f;
-                        float top = ptr[(y-1) * fw + x] * -1.0f;
-                        float bottom = ptr[(y+1) * fw + x] * -1.0f;
-                        float left = ptr[y * fw + (x-1)] * -1.0f;
-                        float right = ptr[y * fw + (x+1)] * -1.0f;
-                        
-                        float result = center + top + bottom + left + right;
-                        
-                        // Clamp to valid range [0, 255]
-                        if (result < 0.0f) result = 0.0f;
-                        if (result > 255.0f) result = 255.0f;
-                        
-                        out_ptr[y * fw + x] = result;
-                    }
-                }
-            }
-            
-            out = sharpened;
-        } else {
-            out = final_output;
-        }
-        
+
         return 0;
     }
 };
