@@ -34,18 +34,6 @@ object ExportCommandBuilder {
         )
     }
 
-    fun buildUpscaleCommand(request: ExportRequest): String {
-        val flags = request.config.upscaleQuality.scaleFlags
-        val filters = mutableListOf(
-            "scale=${request.config.outputSize.width}:${request.config.outputSize.height}:flags=$flags"
-        )
-
-        return buildMp4Command(
-            request = request,
-            filters = filters
-        )
-    }
-
     private fun buildMp4Command(
         request: ExportRequest,
         filters: List<String>

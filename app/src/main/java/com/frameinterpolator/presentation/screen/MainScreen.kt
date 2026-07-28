@@ -51,7 +51,6 @@ fun MainScreen(
     val targetFps by viewModel.targetFps.collectAsState()
     val outputSize by viewModel.outputSize.collectAsState()
     val quality by viewModel.quality.collectAsState()
-    val upscaleQuality by viewModel.upscaleQuality.collectAsState()
 
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -150,7 +149,6 @@ fun MainScreen(
                         targetFps = targetFps,
                         outputSize = outputSize,
                         quality = quality,
-                        upscaleQuality = upscaleQuality,
                         availableFps = viewModel.getAvailableTargetFps(),
                         availableSizes = viewModel.getAvailableOutputSizes(),
                         onSelectVideo = ::selectVideo,
@@ -158,7 +156,6 @@ fun MainScreen(
                         onTargetFpsChange = viewModel::setTargetFps,
                         onOutputSizeChange = viewModel::setOutputSize,
                         onQualityChange = viewModel::setQuality,
-                        onUpscaleQualityChange = viewModel::setUpscaleQuality,
                         onStartProcessing = viewModel::startProcessing,
                         onCancelProcessing = viewModel::cancelProcessing,
                         onDismissProcessing = viewModel::resetProcessing,

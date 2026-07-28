@@ -8,8 +8,7 @@ data class ProcessingConfig(
     val targetFps: Int,
     val outputSize: OutputSize,
     val quality: QualityPreset,
-    val mode: Mode = Mode.INTERPOLATE,
-    val upscaleQuality: UpscaleQuality = UpscaleQuality.QUALITY
+    val mode: Mode = Mode.INTERPOLATE
 ) : Parcelable {
     enum class Mode(
         val label: String,
@@ -28,14 +27,4 @@ data class ProcessingConfig(
         MEDIUM(23, "medium", "Dengeli"),
         HIGH(20, "slow", "Yüksek Kalite")
     }
-
-    enum class UpscaleQuality(
-        val label: String,
-        val scaleFlags: String
-    ) {
-        FAST("Hızlı", "fast_bilinear"),
-        QUALITY("Kaliteli", "lanczos")
-    }
-
-
 }

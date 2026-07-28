@@ -54,8 +54,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _quality = MutableStateFlow(ProcessingConfig.QualityPreset.MEDIUM)
     val quality: StateFlow<ProcessingConfig.QualityPreset> = _quality.asStateFlow()
 
-    private val _upscaleQuality = MutableStateFlow(ProcessingConfig.UpscaleQuality.QUALITY)
-    val upscaleQuality: StateFlow<ProcessingConfig.UpscaleQuality> = _upscaleQuality.asStateFlow()
+
 
     init {
         viewModelScope.launch {
@@ -115,10 +114,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setQuality(quality: ProcessingConfig.QualityPreset) {
         _quality.value = quality
-    }
-
-    fun setUpscaleQuality(quality: ProcessingConfig.UpscaleQuality) {
-        _upscaleQuality.value = quality
     }
 
     fun startProcessing() {
@@ -248,7 +243,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _outputSize.value = availableSizes.firstOrNull()
             _targetFps.value = availableFps.firstOrNull()
             _quality.value = _preferences.value.defaultQuality
-            _upscaleQuality.value = ProcessingConfig.UpscaleQuality.QUALITY
         }
     }
 
@@ -260,8 +254,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             targetFps = _targetFps.value ?: metadata.fps.toInt().coerceAtLeast(30),
             outputSize = _outputSize.value ?: fallbackSize,
             quality = _quality.value,
-            mode = _mode.value,
-            upscaleQuality = _upscaleQuality.value
+            mode = _mode.value
         )
     }
 }

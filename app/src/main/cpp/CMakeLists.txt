@@ -54,6 +54,8 @@ add_library(
     SHARED
     rife_processor.cpp
     warp.cpp
+    realesrgan.cpp
+    realesrgan_processor.cpp
 )
 
 # Link all libraries (order matters!)

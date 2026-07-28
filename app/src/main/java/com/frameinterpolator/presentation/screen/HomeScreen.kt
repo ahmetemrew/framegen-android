@@ -72,7 +72,6 @@ fun HomeScreen(
     targetFps: Int?,
     outputSize: OutputSize?,
     quality: ProcessingConfig.QualityPreset,
-    upscaleQuality: ProcessingConfig.UpscaleQuality,
     availableFps: List<Int>,
     availableSizes: List<OutputSize>,
     onSelectVideo: () -> Unit,
@@ -80,7 +79,6 @@ fun HomeScreen(
     onTargetFpsChange: (Int) -> Unit,
     onOutputSizeChange: (OutputSize) -> Unit,
     onQualityChange: (ProcessingConfig.QualityPreset) -> Unit,
-    onUpscaleQualityChange: (ProcessingConfig.UpscaleQuality) -> Unit,
     onStartProcessing: () -> Unit,
     onCancelProcessing: () -> Unit,
     onDismissProcessing: () -> Unit,
@@ -122,13 +120,11 @@ fun HomeScreen(
                     targetFps = targetFps,
                     outputSize = outputSize,
                     quality = quality,
-                    upscaleQuality = upscaleQuality,
                     availableFps = availableFps,
                     availableSizes = availableSizes,
                     onTargetFpsChange = onTargetFpsChange,
                     onOutputSizeChange = onOutputSizeChange,
-                    onQualityChange = onQualityChange,
-                    onUpscaleQualityChange = onUpscaleQualityChange
+                    onQualityChange = onQualityChange
                 )
             }
         }
@@ -379,13 +375,11 @@ private fun OptionsPanel(
     targetFps: Int?,
     outputSize: OutputSize?,
     quality: ProcessingConfig.QualityPreset,
-    upscaleQuality: ProcessingConfig.UpscaleQuality,
     availableFps: List<Int>,
     availableSizes: List<OutputSize>,
     onTargetFpsChange: (Int) -> Unit,
     onOutputSizeChange: (OutputSize) -> Unit,
-    onQualityChange: (ProcessingConfig.QualityPreset) -> Unit,
-    onUpscaleQualityChange: (ProcessingConfig.UpscaleQuality) -> Unit
+    onQualityChange: (ProcessingConfig.QualityPreset) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         AnimatedContent(targetState = mode, label = "options") { currentMode ->
@@ -412,17 +406,6 @@ private fun OptionsPanel(
                                         selected = outputSize?.width == size.width && outputSize.height == size.height,
                                         onClick = { onOutputSizeChange(size) },
                                         label = size.label
-                                    )
-                                }
-                            }
-                        }
-                        OptionSection(title = "Algoritma") {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(ProcessingConfig.UpscaleQuality.entries) { qualityOption ->
-                                    SelectableChip(
-                                        selected = upscaleQuality == qualityOption,
-                                        onClick = { onUpscaleQualityChange(qualityOption) },
-                                        label = qualityOption.label
                                     )
                                 }
                             }

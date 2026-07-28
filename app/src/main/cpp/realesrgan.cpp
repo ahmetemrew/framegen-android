@@ -5,43 +5,14 @@
 #include <algorithm>
 #include <vector>
 
-static const uint32_t realesrgan_preproc_spv_data[] = {
-    #include "realesrgan_preproc.spv.hex.h"
-};
-static const uint32_t realesrgan_preproc_fp16s_spv_data[] = {
-    #include "realesrgan_preproc_fp16s.spv.hex.h"
-};
-static const uint32_t realesrgan_preproc_int8s_spv_data[] = {
-    #include "realesrgan_preproc_int8s.spv.hex.h"
-};
-static const uint32_t realesrgan_postproc_spv_data[] = {
-    #include "realesrgan_postproc.spv.hex.h"
-};
-static const uint32_t realesrgan_postproc_fp16s_spv_data[] = {
-    #include "realesrgan_postproc_fp16s.spv.hex.h"
-};
-static const uint32_t realesrgan_postproc_int8s_spv_data[] = {
-    #include "realesrgan_postproc_int8s.spv.hex.h"
-};
+// GLSL compute shader sources, compiled to SPIR-V at runtime via ncnn.
+// Hex headers already define the data arrays.
+#include "realesrgan_preproc.comp.hex.h"
+#include "realesrgan_postproc.comp.hex.h"
 
-static const uint32_t realesrgan_preproc_tta_spv_data[] = {
-    #include "realesrgan_preproc_tta.spv.hex.h"
-};
-static const uint32_t realesrgan_preproc_tta_fp16s_spv_data[] = {
-    #include "realesrgan_preproc_tta_fp16s.spv.hex.h"
-};
-static const uint32_t realesrgan_preproc_tta_int8s_spv_data[] = {
-    #include "realesrgan_preproc_tta_int8s.spv.hex.h"
-};
-static const uint32_t realesrgan_postproc_tta_spv_data[] = {
-    #include "realesrgan_postproc_tta.spv.hex.h"
-};
-static const uint32_t realesrgan_postproc_tta_fp16s_spv_data[] = {
-    #include "realesrgan_postproc_tta_fp16s.spv.hex.h"
-};
-static const uint32_t realesrgan_postproc_tta_int8s_spv_data[] = {
-    #include "realesrgan_postproc_tta_int8s.spv.hex.h"
-};
+// TTA shaders are not bundled; TTA mode is disabled in this build
+static const unsigned char realesrgan_preproc_tta_comp_data[] = { 0 };
+static const unsigned char realesrgan_postproc_tta_comp_data[] = { 0 };
 
 RealESRGAN::RealESRGAN(int gpuid, bool _tta_mode)
 {
@@ -116,12 +87,14 @@ int RealESRGAN::load(const std::string& parampath, const std::string& modelpath)
 
     // initialize preprocess and postprocess pipeline
     {
+        if (tta_mode)
+        {
+            // TTA mode is not supported in this mobile build
+            return -1;
+        }
+
         std::vector<ncnn::vk_specialization_type> specializations(1);
-#if _WIN32
-        specializations[0].i = 1;
-#else
         specializations[0].i = 0;
-#endif
 
         realesrgan_preproc = new ncnn::Pipeline(net.vulkan_device());
         realesrgan_preproc->set_optimal_local_size_xyz(32, 32, 3);
@@ -129,37 +102,25 @@ int RealESRGAN::load(const std::string& parampath, const std::string& modelpath)
         realesrgan_postproc = new ncnn::Pipeline(net.vulkan_device());
         realesrgan_postproc->set_optimal_local_size_xyz(32, 32, 3);
 
-        if (tta_mode)
         {
-            if (net.opt.use_fp16_storage && net.opt.use_int8_storage)
-                realesrgan_preproc->create(realesrgan_preproc_tta_int8s_spv_data, sizeof(realesrgan_preproc_tta_int8s_spv_data), specializations);
-            else if (net.opt.use_fp16_storage)
-                realesrgan_preproc->create(realesrgan_preproc_tta_fp16s_spv_data, sizeof(realesrgan_preproc_tta_fp16s_spv_data), specializations);
-            else
-                realesrgan_preproc->create(realesrgan_preproc_tta_spv_data, sizeof(realesrgan_preproc_tta_spv_data), specializations);
-
-            if (net.opt.use_fp16_storage && net.opt.use_int8_storage)
-                realesrgan_postproc->create(realesrgan_postproc_tta_int8s_spv_data, sizeof(realesrgan_postproc_tta_int8s_spv_data), specializations);
-            else if (net.opt.use_fp16_storage)
-                realesrgan_postproc->create(realesrgan_postproc_tta_fp16s_spv_data, sizeof(realesrgan_postproc_tta_fp16s_spv_data), specializations);
-            else
-                realesrgan_postproc->create(realesrgan_postproc_tta_spv_data, sizeof(realesrgan_postproc_tta_spv_data), specializations);
+            std::vector<uint32_t> spirv;
+            int ret = ncnn::compile_spirv_module((const char*)realesrgan_preproc_comp_data, sizeof(realesrgan_preproc_comp_data), net.opt, spirv);
+            if (ret != 0)
+            {
+                fprintf(stderr, "RealESRGAN: failed to compile preproc shader\n");
+                return -1;
+            }
+            realesrgan_preproc->create(spirv.data(), spirv.size() * 4, specializations);
         }
-        else
         {
-            if (net.opt.use_fp16_storage && net.opt.use_int8_storage)
-                realesrgan_preproc->create(realesrgan_preproc_int8s_spv_data, sizeof(realesrgan_preproc_int8s_spv_data), specializations);
-            else if (net.opt.use_fp16_storage)
-                realesrgan_preproc->create(realesrgan_preproc_fp16s_spv_data, sizeof(realesrgan_preproc_fp16s_spv_data), specializations);
-            else
-                realesrgan_preproc->create(realesrgan_preproc_spv_data, sizeof(realesrgan_preproc_spv_data), specializations);
-
-            if (net.opt.use_fp16_storage && net.opt.use_int8_storage)
-                realesrgan_postproc->create(realesrgan_postproc_int8s_spv_data, sizeof(realesrgan_postproc_int8s_spv_data), specializations);
-            else if (net.opt.use_fp16_storage)
-                realesrgan_postproc->create(realesrgan_postproc_fp16s_spv_data, sizeof(realesrgan_postproc_fp16s_spv_data), specializations);
-            else
-                realesrgan_postproc->create(realesrgan_postproc_spv_data, sizeof(realesrgan_postproc_spv_data), specializations);
+            std::vector<uint32_t> spirv;
+            int ret = ncnn::compile_spirv_module((const char*)realesrgan_postproc_comp_data, sizeof(realesrgan_postproc_comp_data), net.opt, spirv);
+            if (ret != 0)
+            {
+                fprintf(stderr, "RealESRGAN: failed to compile postproc shader\n");
+                return -1;
+            }
+            realesrgan_postproc->create(spirv.data(), spirv.size() * 4, specializations);
         }
     }
 
