@@ -84,8 +84,8 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.7.7")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // Video Processing - FFmpeg Kit (from Appodeal repository after official retirement)
-    implementation("com.arthenica:ffmpeg-kit-full-gpl:6.0-2.LTS")
+    // Video Processing - FFmpeg Kit maintained fork with 16 KB page-size support
+    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full-gpl:8.1.7")
     implementation("com.arthenica:smart-exception-java:0.2.1")
 
     // Coroutines & Flow
