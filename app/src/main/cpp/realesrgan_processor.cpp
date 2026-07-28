@@ -33,7 +33,7 @@ Java_com_frameinterpolator_data_local_RealESRGANProcessor_nativeInit(
 
     g_realesrgan = new RealESRGAN(gpu_id, false);
     g_realesrgan->scale = 4;
-    g_realesrgan->tilesize = 200;
+    g_realesrgan->tilesize = 400;
     g_realesrgan->prepadding = 10;
 
     LOGI("Loading Real-ESRGAN model from %s / %s", param, bin);
