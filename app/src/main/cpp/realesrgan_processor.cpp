@@ -84,7 +84,8 @@ Java_com_frameinterpolator_data_local_RealESRGANProcessor_nativeUpscale(
 
     AndroidBitmap_unlockPixels(env, input_bitmap);
 
-    ncnn::Mat out;
+    const int scale = g_realesrgan->scale;
+    ncnn::Mat out(in.w * scale, in.h * scale, 3);
     int ret = g_realesrgan->process(in, out);
     if (ret != 0 || out.empty()) {
         LOGE("RealESRGAN processing failed, ret=%d", ret);
