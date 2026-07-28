@@ -57,12 +57,12 @@ fun ProcessingCard(
         ) {
             when (state) {
                 ProcessingState.Preparing -> {
-                    Text("Export hazırlanıyor", style = MaterialTheme.typography.titleLarge)
+                    Text("Hazırlanıyor", style = MaterialTheme.typography.titleLarge)
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Cancel, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Export'u iptal et")
+                        Text("İptal")
                     }
                 }
 
@@ -72,21 +72,26 @@ fun ProcessingCard(
                         progress = { state.progress },
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text(
-                        text = "%${(state.progress * 100).toInt()} tamamlandı",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    state.etaMillis?.let {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(
-                            text = "Tahmini kalan süre: ${formatEta(it)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "%${(state.progress * 100).toInt()}",
+                            style = MaterialTheme.typography.bodyMedium
                         )
+                        state.etaMillis?.let {
+                            Text(
+                                text = formatEta(it),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Cancel, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Export'u iptal et")
+                        Text("İptal")
                     }
                 }
 
@@ -94,25 +99,21 @@ fun ProcessingCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Export tamamlandı", style = MaterialTheme.typography.titleLarge)
+                        Text("Tamamlandı", style = MaterialTheme.typography.titleLarge)
                     }
                     Text(
                         text = state.displayName,
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Text(
-                        text = "Movies/FrameForge klasörüne kaydedildi.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
                     Button(onClick = { onOpenVideo(state.outputUri) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Videoyu aç")
+                        Text("Aç")
                     }
                     OutlinedButton(onClick = { onShareVideo(state.outputUri) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Share, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Videoyu paylaş")
+                        Text("Paylaş")
                     }
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                         Text("Kapat")
@@ -120,15 +121,15 @@ fun ProcessingCard(
                 }
 
                 is ProcessingState.Error -> {
-                    Text("Export başarısız", style = MaterialTheme.typography.titleLarge)
+                    Text("Başarısız", style = MaterialTheme.typography.titleLarge)
                     Text(state.message, style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (state.recoverable) "Tekrar dene" else "Kapat")
+                        Text(if (state.recoverable) "Tekrar" else "Kapat")
                     }
                 }
 
                 ProcessingState.Cancelled -> {
-                    Text("Export iptal edildi", style = MaterialTheme.typography.titleLarge)
+                    Text("İptal edildi", style = MaterialTheme.typography.titleLarge)
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                         Text("Kapat")
                     }

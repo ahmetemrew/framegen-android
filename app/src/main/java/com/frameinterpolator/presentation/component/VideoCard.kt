@@ -1,5 +1,6 @@
 package com.frameinterpolator.presentation.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +18,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -40,11 +40,6 @@ fun VideoSelectionCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "1. Kaynak video",
-                style = MaterialTheme.typography.titleLarge
-            )
-
             if (videoMetadata == null) {
                 Button(
                     onClick = onSelectVideo,
@@ -83,22 +78,11 @@ fun VideoSelectionCard(
                     MetaChip("Boyut", videoMetadata.sizeFormatted)
                 }
 
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                ) {
-                    Text(
-                        text = "Çıktı MP4 olarak Movies/FrameForge klasörüne kaydedilir.",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
                 OutlinedButton(
                     onClick = onSelectVideo,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Başka video seç")
+                    Text("Değiştir")
                 }
             }
         }
@@ -107,12 +91,14 @@ fun VideoSelectionCard(
 
 @Composable
 private fun MetaChip(label: String, value: String) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f)
+    Box(
+        modifier = Modifier
+            .background(
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f),
+                shape = MaterialTheme.shapes.small
+            )
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-        Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-            Text("$label: $value", style = MaterialTheme.typography.labelMedium)
-        }
+        Text("$label: $value", style = MaterialTheme.typography.labelMedium)
     }
 }

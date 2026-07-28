@@ -68,7 +68,6 @@ fun HomeRouteScreen(
     outputLabel: String?,
     quality: ProcessingConfig.QualityPreset,
     interpolationMode: ProcessingConfig.InterpolationMode,
-    selectedPreset: BuiltInPreset?,
     outputFormat: ProcessingConfig.OutputFormat,
     trimStartMs: Long,
     trimEndMs: Long,
@@ -128,9 +127,6 @@ fun HomeRouteScreen(
         item {
             HeroPanel(
                 sourceName = videoMetadata?.name,
-                targetFps = targetFps,
-                mode = interpolationMode,
-                outputLabel = outputLabel,
                 onSelectVideo = onSelectVideo,
                 onSelectMultiple = onSelectMultiple
             )
@@ -144,9 +140,6 @@ fun HomeRouteScreen(
         }
 
         videoMetadata?.let { metadata ->
-            item {
-                VideoInfoCard(metadata = metadata)
-            }
             item {
                 FPSSelectorCard(
                     sourceFps = metadata.fps,
@@ -188,8 +181,6 @@ fun HomeRouteScreen(
             }
             item {
                 ResolutionCard(
-                    sourceWidth = metadata.width,
-                    sourceHeight = metadata.height,
                     selectedSize = availableSizes.firstOrNull { it.label == outputLabel } ?: availableSizes.firstOrNull(),
                     availableSizes = availableSizes,
                     onResolutionChanged = onSetOutputSize
@@ -252,8 +243,6 @@ fun HomeRouteScreen(
                 qualityLabel = quality.label,
                 interpolationMode = interpolationMode,
                 outputFormat = outputFormat,
-                audioOutputFormat = audioOutputFormat,
-                presetTitle = selectedPreset?.title,
                 estimateLabel = estimateLabel,
                 enabled = exportEnabled,
                 onStartProcessing = onStartProcessing
@@ -277,9 +266,6 @@ fun HomeRouteScreen(
 @Composable
 private fun HeroPanel(
     sourceName: String?,
-    targetFps: Int?,
-    mode: ProcessingConfig.InterpolationMode,
-    outputLabel: String?,
     onSelectVideo: () -> Unit,
     onSelectMultiple: () -> Unit
 ) {
@@ -291,78 +277,16 @@ private fun HeroPanel(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)
-                    ) {
-                        Text(
-                            text = "AI STÜDYO",
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Text(
-                        text = sourceName ?: "Videonu gerçekten akıcı hale getir",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = if (sourceName == null) {
-                            "Bir video seç, AI ya da hızlı modu belirle ve yeni MP4/GIF çıktını al."
-                        } else {
-                            "Şu an seçili motor: ${mode.label}. Ayarlarını yapıp export'u başlat."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        modifier = Modifier.padding(12.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricCard(
-                    label = "Hedef",
-                    value = targetFps?.let { "$it FPS" } ?: "Seçilmedi",
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    label = "Motor",
-                    value = mode.shortLabel,
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    label = "Çıktı",
-                    value = outputLabel ?: "Seçilmedi",
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            Text(
+                text = sourceName ?: "Video seç ve akıcı hale getir",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -382,40 +306,9 @@ private fun HeroPanel(
                 ) {
                     Icon(Icons.Default.FolderOpen, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Toplu seç")
+                    Text("Toplu")
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun MetricCard(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }
@@ -433,7 +326,7 @@ private fun ModeSelectorCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("3. Motor", style = MaterialTheme.typography.titleLarge)
+            Text("Motor", style = MaterialTheme.typography.titleLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProcessingConfig.InterpolationMode.entries.forEach { mode ->
                     FilterChip(
@@ -446,16 +339,11 @@ private fun ModeSelectorCard(
                     )
                 }
             }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            ) {
-                Text(
-                    text = selectedMode.description,
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+            Text(
+                text = selectedMode.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -473,7 +361,7 @@ private fun OutputFormatCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("4. Çıktı formatı", style = MaterialTheme.typography.titleLarge)
+            Text("Format", style = MaterialTheme.typography.titleLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProcessingConfig.OutputFormat.entries.forEach { format ->
                     FilterChip(
@@ -485,21 +373,6 @@ private fun OutputFormatCard(
                         )
                     )
                 }
-            }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            ) {
-                Text(
-                    text = when (selectedFormat) {
-                        ProcessingConfig.OutputFormat.MP4 -> "Standart video dosyası. Ses ve yüksek kalite desteği sunar."
-                        ProcessingConfig.OutputFormat.MOV -> "Apple QuickTime formatı. Düzenleme yazılımlarıyla uyumludur."
-                        ProcessingConfig.OutputFormat.WEBM -> "WebM formatı. Web ve modern oynatıcılar için verimli kodek sunar."
-                        ProcessingConfig.OutputFormat.GIF -> "Animasyonlu GIF. Sessizdir ve sosyal medya paylaşımları için uygundur."
-                    },
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         }
     }
@@ -541,14 +414,13 @@ private fun TextOverlayCard(
                     localText = it
                     onOverlayChanged(current.copy(text = it).takeIf { o -> o.text.isNotBlank() || o.enabled })
                 },
-                label = { Text("Görüntülenecek metin") },
+                label = { Text("Metin") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = current.enabled,
                 singleLine = false,
                 minLines = 2
             )
 
-            Text("Konum", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextOverlay.Position.entries.forEach { position ->
                     FilterChip(
@@ -563,7 +435,6 @@ private fun TextOverlayCard(
                 }
             }
 
-            Text("Renk", style = MaterialTheme.typography.titleMedium)
             val colors = listOf("white" to "Beyaz", "black" to "Siyah", "yellow" to "Sarı", "red" to "Kırmızı")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 colors.forEach { (value, label) ->
@@ -579,7 +450,14 @@ private fun TextOverlayCard(
                 }
             }
 
-            Text("Boyut: ${current.size}sp", style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Boyut", style = MaterialTheme.typography.bodyMedium)
+                Text("${current.size}sp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Slider(
                 value = current.size.toFloat(),
                 onValueChange = { onOverlayChanged(current.copy(size = it.toInt())) },
@@ -598,8 +476,6 @@ private fun ExportActionCard(
     qualityLabel: String,
     interpolationMode: ProcessingConfig.InterpolationMode,
     outputFormat: ProcessingConfig.OutputFormat,
-    audioOutputFormat: ProcessingConfig.AudioOutputFormat,
-    presetTitle: String?,
     estimateLabel: String?,
     enabled: Boolean,
     onStartProcessing: () -> Unit
@@ -612,45 +488,28 @@ private fun ExportActionCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("6. Export al", style = MaterialTheme.typography.titleLarge)
+            Text("Export", style = MaterialTheme.typography.titleLarge)
             Text(
                 text = if (enabled) {
                     listOfNotNull(
-                        interpolationMode.label,
+                        interpolationMode.shortLabel,
                         targetFps?.let { "$it FPS" },
                         outputLabel,
                         qualityLabel
                     ).joinToString(" • ")
                 } else {
-                    "Önce kaynak video, hedef FPS ve çıktı boyutunu seç."
+                    "Video, FPS ve boyut seç."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            if (presetTitle != null || estimateLabel != null) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        presetTitle?.let {
-                            Text(
-                                text = "Hazır ayar: $it",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        estimateLabel?.let {
-                            Text(
-                                text = "Tahmin: $it",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                    }
-                }
+            estimateLabel?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             Button(
@@ -662,11 +521,8 @@ private fun ExportActionCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (interpolationMode) {
-                        ProcessingConfig.InterpolationMode.AI -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "AI GIF oluştur" else "AI export başlat"
-                        ProcessingConfig.InterpolationMode.SLOW_MOTION -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Yavaş GIF oluştur" else "Süper yavaş oluştur"
-                        ProcessingConfig.InterpolationMode.UPSCALE -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Upscale GIF oluştur" else "Upscale başlat"
-                        ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> "${audioOutputFormat.label} ses çıkar"
-                        else -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "Hızlı GIF oluştur" else "Hızlı export başlat"
+                        ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> "Ses çıkar"
+                        else -> if (outputFormat == ProcessingConfig.OutputFormat.GIF) "GIF oluştur" else "Export başlat"
                     }
                 )
             }
@@ -687,7 +543,7 @@ private fun UpscaleQualityCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Yükseltme algoritması", style = MaterialTheme.typography.titleLarge)
+            Text("Algoritma", style = MaterialTheme.typography.titleLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProcessingConfig.UpscaleQuality.entries.forEach { quality ->
                     FilterChip(
@@ -699,16 +555,6 @@ private fun UpscaleQualityCard(
                         )
                     )
                 }
-            }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            ) {
-                Text(
-                    text = selectedQuality.description,
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         }
     }
@@ -740,68 +586,7 @@ private fun AudioFormatCard(
                     )
                 }
             }
-            val description = when (selectedFormat) {
-                ProcessingConfig.AudioOutputFormat.MP3 -> "Yaygın sıkıştırılmış ses formatı. Küçük dosya, geniş uyumluluk."
-                ProcessingConfig.AudioOutputFormat.M4A -> "Apple AAC formatı. Yüksek kalite ve iOS uyumluluğu."
-                ProcessingConfig.AudioOutputFormat.WAV -> "Sıkıştırılmamış ham ses. En yüksek kalite, en büyük dosya."
-            }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            ) {
-                Text(
-                    text = description,
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
         }
-    }
-}
-
-@Composable
-private fun VideoInfoCard(metadata: VideoMetadata) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text("Video bilgisi", style = MaterialTheme.typography.titleLarge)
-            Row(modifier = Modifier.fillMaxWidth()) {
-                InfoItem(label = "Çözünürlük", value = "${metadata.width}×${metadata.height}", modifier = Modifier.weight(1f))
-                InfoItem(label = "FPS", value = String.format(java.util.Locale.US, "%.2f", metadata.fps), modifier = Modifier.weight(1f))
-            }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                InfoItem(label = "Süre", value = metadata.durationFormatted, modifier = Modifier.weight(1f))
-                InfoItem(label = "Boyut", value = metadata.sizeFormatted, modifier = Modifier.weight(1f))
-            }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                InfoItem(label = "Format", value = metadata.format.substringAfter("/").uppercase(), modifier = Modifier.weight(1f))
-                InfoItem(label = "Codec", value = metadata.codec.uppercase(), modifier = Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfoItem(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold
-        )
     }
 }
 

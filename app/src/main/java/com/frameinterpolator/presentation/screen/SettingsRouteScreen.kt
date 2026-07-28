@@ -77,10 +77,7 @@ fun SettingsRouteScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        SectionHeader(
-            title = "Ayarlar",
-            body = "Varsayılan davranışları buradan yönet."
-        )
+        SectionHeader(title = "Ayarlar")
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -104,48 +101,48 @@ fun SettingsRouteScreen(
         }
 
         SettingToggleCard(
-            title = "Tamamlandığında bildirim göster",
-            body = "Arka planda biten işler için kısa sonuç bildirimi gönderir.",
+            title = "Bittiğinde bildirim",
+            body = "Sonuç bildirimi gönder.",
             checked = preferences.notifyOnCompletion,
             onCheckedChange = onNotifyChanged
         )
         SettingToggleCard(
             title = "Son seçimleri hatırla",
-            body = "Yeni videoda son FPS, kalite ve boyut ayarlarını korur.",
+            body = "FPS, kalite ve boyutu koru.",
             checked = preferences.rememberLastSelections,
             onCheckedChange = onRememberSelectionsChanged
         )
         SettingToggleCard(
-            title = "Detaylı tanılama açık olsun",
-            body = "Hata durumunda aşama ve FFmpeg kodunu görünür tutar.",
+            title = "Detaylı tanılama",
+            body = "Hata ayrıntılarını göster.",
             checked = preferences.enableDetailedDiagnostics,
             onCheckedChange = onDiagnosticsChanged
         )
 
         SettingToggleCard(
-            title = "Tamamlandığında paylaş",
-            body = "Export bittiğinde otomatik olarak paylaşım menüsünü aç.",
+            title = "Bittiğinde paylaş",
+            body = "Otomatik paylaşım menüsü aç.",
             checked = preferences.autoShareOnComplete,
             onCheckedChange = onAutoShareChanged
         )
 
         SettingToggleCard(
-            title = "Tamamlandığında titreşim",
-            body = "Export bittiğinde kısa bir titreşimle haber ver.",
+            title = "Bittiğinde titreşim",
+            body = "Kısa titreşimle haber ver.",
             checked = preferences.vibrateOnCompletion,
             onCheckedChange = onVibrateChanged
         )
 
         SettingToggleCard(
             title = "Ekranı açık tut",
-            body = "Export sırasında ekran kapanmasın.",
+            body = "İşlem sırasında ekran açık kalsın.",
             checked = preferences.keepScreenOn,
             onCheckedChange = onKeepScreenOnChanged
         )
 
         SettingToggleCard(
-            title = "Meta verileri temizle",
-            body = "Çıktıdan konum, tarih, cihaz bilgisi gibi metadata'yı kaldır.",
+            title = "Meta verileri sil",
+            body = "Çıktıdan konum ve tarih bilgisi kaldır.",
             checked = preferences.stripMetadata,
             onCheckedChange = onStripMetadataChanged
         )
@@ -158,7 +155,7 @@ fun SettingsRouteScreen(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text("Tema", style = MaterialTheme.typography.titleLarge)
+                Text("Görünüm", style = MaterialTheme.typography.titleLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
                         FilterChip(
@@ -178,7 +175,6 @@ fun SettingsRouteScreen(
                     }
                 }
 
-                Text("Renk paleti", style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppColorScheme.entries.forEach { scheme ->
                         FilterChip(
@@ -196,18 +192,7 @@ fun SettingsRouteScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Material You renkleri", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = if (supportsDynamic) {
-                                "Sistem duvar kağıdı renklerine göre tema oluştur."
-                            } else {
-                                "Android 12+ gerektirir."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text("Material You", style = MaterialTheme.typography.bodyLarge)
                     Switch(
                         checked = preferences.dynamicColors,
                         onCheckedChange = onDynamicColorsChanged,
@@ -332,7 +317,7 @@ private fun AboutCard() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "AI destekli video akıcılık ve çözünürlük artırma stüdyosu.",
+                text = "Video akıcılık ve çözünürlük artırma.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -413,7 +398,7 @@ private fun PrivacyPolicyCard() {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Verileriniz cihazınızda işlenir, hiçbir içerik sunuculara gönderilmez.",
+                text = "Tüm işlemler cihazında; içerik sunuculara gitmez.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -422,7 +407,7 @@ private fun PrivacyPolicyCard() {
                 onClick = { showDialog = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Gizlilik Politikasını Oku")
+                Text("Gizlilik Politikası")
             }
         }
     }

@@ -15,8 +15,8 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,48 +53,28 @@ fun FPSSelectorCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("2. Hedef FPS", style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = "Kaynak: ${sourceFps.roundToInt()} FPS",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text("Hedef FPS", style = MaterialTheme.typography.titleLarge)
 
             if (showLowFpsWarning) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Text(
-                        text = "15 FPS ve altı kaynaklarda ara kareler daha yapay ve düşük kaliteli görünebilir.",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                Text(
+                    text = "Düşük FPS kaynaklarda sonuç daha yapay olabilir.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
 
             if (locked) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                ) {
-                    Text(
-                        text = lockedMessage ?: "Bu modda hedef FPS otomatik olarak ayarlanır.",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                Text(
+                    text = lockedMessage ?: "Hedef FPS bu modda otomatik.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             } else if (availableFps.isEmpty()) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Text(
-                        text = "Hazır hedefler tükendi. İstersen aşağıdan özel FPS girebilirsin.",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                Text(
+                    text = "Özel FPS girebilirsin.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(availableFps) { fps ->
@@ -112,14 +92,10 @@ fun FPSSelectorCard(
 
             if (!locked) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Özel hedef",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedTextField(
                             value = customFpsText,
@@ -127,7 +103,7 @@ fun FPSSelectorCard(
                                 customFpsText = value.filter(Char::isDigit)
                             },
                             modifier = Modifier.weight(1f),
-                            label = { Text("FPS") },
+                            label = { Text("Özel FPS") },
                             singleLine = true,
                             isError = customFpsError != null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -140,7 +116,7 @@ fun FPSSelectorCard(
                             },
                             enabled = customFpsText.isNotBlank() && customFpsError == null
                         ) {
-                            Text("Uygula")
+                            Text("OK")
                         }
                     }
 
@@ -152,14 +128,6 @@ fun FPSSelectorCard(
                         )
                     }
                 }
-            }
-
-            selectedFps?.let {
-                Text(
-                    text = "Seçili hedef: $it FPS",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

@@ -63,7 +63,7 @@ fun EditOptionsCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("5. Düzenleme", style = MaterialTheme.typography.titleLarge)
+            Text("Düzenleme", style = MaterialTheme.typography.titleLarge)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -71,7 +71,7 @@ fun EditOptionsCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Kırpma", style = MaterialTheme.typography.bodyLarge)
+                    Text("Kırp", style = MaterialTheme.typography.bodyLarge)
                     Text(
                         text = "${Formatters.formatDuration(start)} - ${Formatters.formatDuration(end)}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -85,11 +85,6 @@ fun EditOptionsCard(
                     },
                     valueRange = 0f..duration.toFloat(),
                     steps = 0
-                )
-                Text(
-                    text = "Videonun işlenecek bölümünü seç. Tümünü kullanmak için uçlarda bırak.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -113,15 +108,6 @@ fun EditOptionsCard(
                         )
                     }
                 }
-                Text(
-                    text = if (slowMotion) {
-                        "Süper yavaş modunda hız sabittir (0.25x)."
-                    } else {
-                        "1x dışında bir değer seçilirse ses de aynı oranda hızlandırılır/yavaşlatılır."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             HorizontalDivider()
@@ -144,21 +130,12 @@ fun EditOptionsCard(
                         )
                     }
                 }
-                Text(
-                    text = if (rotationEnabled) {
-                        "Videoyu istediğin yöne döndür."
-                    } else {
-                        "Döndürme sadece Hızlı ve Sıkıştır modlarında kullanılabilir."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             HorizontalDivider()
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Çevir", style = MaterialTheme.typography.bodyLarge)
+                Text("Ayna", style = MaterialTheme.typography.bodyLarge)
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -174,11 +151,6 @@ fun EditOptionsCard(
                         )
                     }
                 }
-                Text(
-                    text = "Videoyu yatay veya dikey olarak aynala.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             HorizontalDivider()
@@ -188,14 +160,7 @@ fun EditOptionsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Ters çevir", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = "Videoyu sondan başa doğru export et.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text("Ters", style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = reverse, onCheckedChange = onReverseChange)
             }
 
@@ -204,14 +169,7 @@ fun EditOptionsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Sessiz", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = "Çıktıya ses dahil edilmez.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text("Sessiz", style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = mute, onCheckedChange = onMuteChange)
             }
 
@@ -221,14 +179,7 @@ fun EditOptionsCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Ses normalize", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = "Ses seviyesini standartlara göre dengeler (EBU R128).",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text("Normalize", style = MaterialTheme.typography.bodyLarge)
                     Switch(
                         checked = normalizeAudio,
                         onCheckedChange = onNormalizeAudioChange,
@@ -241,14 +192,7 @@ fun EditOptionsCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("AI gürültü azaltma", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = "Arka plan gürültüsünü RNNoise ile temizler.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text("Gürültü azalt", style = MaterialTheme.typography.bodyLarge)
                     Switch(
                         checked = noiseReduction,
                         onCheckedChange = onNoiseReductionChange,

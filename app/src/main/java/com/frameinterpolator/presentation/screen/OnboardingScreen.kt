@@ -53,28 +53,28 @@ fun OnboardingScreen(
     val pages = listOf(
         OnboardingPage(
             icon = Icons.Default.AutoAwesome,
-            title = "Videolarınızı akıcı hale getirin",
-            body = "AI (RIFE) veya hızlı FFmpeg minterpolate ile 30 FPS videoları 60/120 FPS'ye yükseltin."
+            title = "Daha akıcı video",
+            body = "AI ya da hızlı modla 30 FPS'i 60/120 FPS'e yükselt."
         ),
         OnboardingPage(
             icon = Icons.Default.Hd,
-            title = "Çözünürlüğü artırın",
-            body = "360p ve 720p gibi düşük çözünürlükleri 1080p, 1440p hatta 4K'ya kadar hızlı veya kaliteli algoritmayla çıkarın."
+            title = "Çözünürlük artır",
+            body = "720p'yi 1080p, 1440p hatta 4K'ya çıkar."
         ),
         OnboardingPage(
             icon = Icons.Default.CropRotate,
-            title = "Düzenleme araçları",
-            body = "Kırpma, hız değiştirme, döndürme, yatay/dikey çevirme ve sessiz export seçenekleri tam kontrol sağlar."
+            title = "Hızlı düzenleme",
+            body = "Kırp, hızlandır, döndür, çevir ve sessiz export al."
         ),
         OnboardingPage(
             icon = Icons.Default.Speed,
-            title = "Sıkıştır veya hızlı işle",
-            body = "FPS değiştirmeden sadece kalite ve çözünürlükle yeniden kodlayarak dosya boyutunu küçült."
+            title = "Sıkıştır",
+            body = "FPS değiştirmeden boyutu küçült."
         ),
         OnboardingPage(
             icon = Icons.Default.Security,
             title = "Yerel ve güvenli",
-            body = "Tüm işlemler cihazınızda gerçekleşir. Videolarınız hiçbir sunucuya gönderilmez."
+            body = "Videoların cihazında kalır, sunucuya gitmez."
         )
     )
 

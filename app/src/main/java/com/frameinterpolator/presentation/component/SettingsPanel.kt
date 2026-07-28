@@ -12,7 +12,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,7 +33,7 @@ fun QualityCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("4. Kalite", style = MaterialTheme.typography.titleLarge)
+            Text("Kalite", style = MaterialTheme.typography.titleLarge)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(ProcessingConfig.QualityPreset.entries.toList()) { quality ->
                     FilterChip(
@@ -47,24 +46,12 @@ fun QualityCard(
                     )
                 }
             }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            ) {
-                Text(
-                    text = selectedQuality.description,
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
         }
     }
 }
 
 @Composable
 fun ResolutionCard(
-    sourceWidth: Int,
-    sourceHeight: Int,
     selectedSize: OutputSize?,
     availableSizes: List<OutputSize>,
     onResolutionChanged: (OutputSize) -> Unit,
@@ -78,12 +65,7 @@ fun ResolutionCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("3. Çıktı boyutu", style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = "Kaynak: ${sourceWidth}x${sourceHeight}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text("Boyut", style = MaterialTheme.typography.titleLarge)
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(availableSizes) { size ->
@@ -94,16 +76,6 @@ fun ResolutionCard(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
                         )
-                    )
-                }
-            }
-
-            selectedSize?.let {
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Seçili çıktı: ${it.width}x${it.height}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

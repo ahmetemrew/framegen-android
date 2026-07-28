@@ -25,7 +25,6 @@ import com.frameinterpolator.data.model.BuiltInPreset
 fun PresetsRouteScreen(
     presets: List<BuiltInPreset>,
     selectedPreset: BuiltInPreset?,
-    sourceName: String?,
     onSelectVideo: () -> Unit,
     onApplyPreset: (BuiltInPreset) -> Unit
 ) {
@@ -35,11 +34,7 @@ fun PresetsRouteScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            SectionHeader(
-                title = "Hazırlar",
-                body = sourceName?.let { "Seçili kaynak: $it" }
-                    ?: "Bir hazır ayar seçerek FPS, kalite ve boyutu tek dokunuşla kurabilirsin."
-            )
+            SectionHeader(title = "Hazırlar")
         }
 
         items(presets) { preset ->
@@ -85,7 +80,7 @@ fun PresetsRouteScreen(
                     )
 
                     OutlinedButton(onClick = onSelectVideo) {
-                        Text("Kaynak seçip bu ayarı kullan")
+                        Text("Video seç ve uygula")
                     }
                 }
             }

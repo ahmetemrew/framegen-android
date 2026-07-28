@@ -15,8 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -25,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -101,10 +104,7 @@ fun ExportsRouteScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            SectionHeader(
-                title = "Çıktılar",
-                body = "Aktif export'u, sırayı ve geçmiş kayıtlarını burada gör."
-            )
+            SectionHeader(title = "Çıktılar")
         }
         item {
             QueuePanel(
@@ -133,17 +133,13 @@ fun ExportsRouteScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Export geçmişi", style = MaterialTheme.typography.titleLarge)
+                Text("Geçmiş", style = MaterialTheme.typography.titleLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onOpenOutputFolder) {
-                        Icon(Icons.Default.FolderOpen, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Klasör")
+                        Icon(Icons.Default.FolderOpen, contentDescription = "Klasör")
                     }
                     OutlinedButton(onClick = onRefreshHistory) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Yenile")
+                        Icon(Icons.Default.Refresh, contentDescription = "Yenile")
                     }
                 }
             }
@@ -215,36 +211,33 @@ private fun QueuePanel(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Sıra", style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = "Toplam ${queueState.totalCount} iş • Bekleyen ${queueState.pendingItems.size} • Tamamlanan ${queueState.completedItems.size}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Sıra", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = "${queueState.pendingItems.size} bekleyen",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = onSelectMultiple) {
-                    Text("Videolar ekle")
+                    Text("Ekle")
                 }
                 OutlinedButton(
                     onClick = { showClearDialog = true },
                     enabled = queueState.pendingItems.isNotEmpty()
                 ) {
-                    Text("Bekleyenleri temizle")
+                    Text("Temizle")
                 }
             }
             queueState.activeItem?.let { active ->
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
-                    Text(
-                        text = "Aktif: ${active.sourceName} • ${active.targetFps} FPS",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-            queueState.pendingItems.take(3).forEach { pending ->
                 Text(
-                    text = "Bekliyor: ${pending.sourceName} • ${pending.targetFps} FPS • ${pending.outputLabel}",
-                    style = MaterialTheme.typography.bodySmall
+                    text = "İşleniyor: ${active.sourceName}",
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
         }
@@ -365,29 +358,23 @@ private fun ExportHistoryCard(
                 text = listOfNotNull(
                     item.targetFps?.let { "$it FPS" },
                     item.resolutionLabel,
-                    Formatters.formatFileSize(item.sizeBytes),
-                    if (item.durationMillis > 0) Formatters.formatDuration(item.durationMillis) else null
+                    Formatters.formatFileSize(item.sizeBytes)
                 ).joinToString(" • "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = Formatters.formatDate(item.dateAddedMillis),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = { onOpenVideo(item.uri) }) {
-                    Text("Aç")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { onOpenVideo(item.uri) }) {
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Aç")
                 }
                 OutlinedButton(onClick = { onShareVideo(item.uri) }) {
-                    Text("Paylaş")
+                    Icon(Icons.Default.Share, contentDescription = "Paylaş")
                 }
                 OutlinedButton(onClick = { showRenameDialog = true }) {
-                    Text("Ad")
+                    Icon(Icons.Default.Edit, contentDescription = "Yeniden adlandır")
                 }
                 OutlinedButton(onClick = { showDeleteDialog = true }) {
-                    Text("Sil")
+                    Icon(Icons.Default.Delete, contentDescription = "Sil")
                 }
             }
         }

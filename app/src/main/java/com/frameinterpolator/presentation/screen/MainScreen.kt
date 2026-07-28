@@ -151,10 +151,10 @@ fun MainScreen(
 
     val destinations = remember {
         listOf(
-            BottomDestination("home", TopLevelDestination.Home, Icons.Default.Home, "Ana Sayfa"),
-            BottomDestination("presets", TopLevelDestination.Presets, Icons.Default.AutoAwesome, "Hazırlar"),
-            BottomDestination("exports", TopLevelDestination.Exports, Icons.Default.FolderOpen, "Çıktılar"),
-            BottomDestination("settings", TopLevelDestination.Settings, Icons.Default.Settings, "Ayarlar")
+            BottomDestination("home", TopLevelDestination.Home, Icons.Default.Home, "Ana"),
+            BottomDestination("presets", TopLevelDestination.Presets, Icons.Default.AutoAwesome, "Hazır"),
+            BottomDestination("exports", TopLevelDestination.Exports, Icons.Default.FolderOpen, "Çıktı"),
+            BottomDestination("settings", TopLevelDestination.Settings, Icons.Default.Settings, "Ayar")
         )
     }
 
@@ -174,16 +174,7 @@ fun MainScreen(
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 ),
-                title = {
-                    Column {
-                        Text("frameGEN")
-                        Text(
-                            text = "AI destekli video akıcılık stüdyosu",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                title = { Text("frameGEN") }
             )
         },
         bottomBar = {
@@ -235,7 +226,6 @@ fun MainScreen(
                         outputLabel = outputSize?.label,
                         quality = quality,
                         interpolationMode = interpolationMode,
-                        selectedPreset = selectedPreset,
                         outputFormat = outputFormat,
                         trimStartMs = trimStartMs,
                         trimEndMs = trimEndMs,
@@ -292,7 +282,6 @@ fun MainScreen(
                     PresetsRouteScreen(
                         presets = viewModel.builtInPresets(),
                         selectedPreset = selectedPreset,
-                        sourceName = videoMetadata?.name,
                         onSelectVideo = ::selectVideo,
                         onApplyPreset = viewModel::applyPreset
                     )
