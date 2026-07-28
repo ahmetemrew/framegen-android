@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
 import com.frameinterpolator.data.model.ExportHistoryItem
+import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.util.Constants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -13,23 +14,7 @@ import kotlinx.coroutines.withContext
 class ExportHistoryRepository(
     private val context: Context
 ) {
-    suspend fun loadHistory(limit: Int = 100): List<ExportHistoryItem> = withContext(Dispatchers.IO) {
-        val history = mutableListOf<ExportHistoryItem>()
-        history += loadFromCollection(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, isVideo = true, limit)
-        history += loadFromCollection(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, isVideo = false, limit)
-        history += loadFromCollection(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, isVideo = false, limit)
-        return@withContext history
-            .filter { it.displayName.isNotBlank() }
-            .sortedByDescending { it.dateAddedMillis }
-            .take(limit)
-    }
-
-    private fun loadFromCollection(
-        collection: Uri,
-        isVideo: Boolean,
-        limit: Int
-    ): List<ExportHistoryItem> {
-        val history = mutableListOf<ExportHistoryItem>()
+    suspend fun loadHistory(limit: Int = 50): List<ExportHistoryItem> = withContext(Dispatchers.IO) {
         val projection = arrayOf(
             MediaStore.MediaColumns._ID,
             MediaStore.MediaColumns.DISPLAY_NAME,
@@ -38,13 +23,14 @@ class ExportHistoryRepository(
             MediaStore.MediaColumns.WIDTH,
             MediaStore.MediaColumns.HEIGHT,
             MediaStore.MediaColumns.RELATIVE_PATH,
-            MediaStore.MediaColumns.DURATION,
-            MediaStore.MediaColumns.MIME_TYPE
+            MediaStore.MediaColumns.DURATION
         )
 
+        val history = mutableListOf<ExportHistoryItem>()
         val sortOrder = "${MediaStore.MediaColumns.DATE_ADDED} DESC"
+
         context.contentResolver.query(
-            collection,
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
             projection,
             null,
             null,
@@ -58,7 +44,6 @@ class ExportHistoryRepository(
             val widthColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.WIDTH)
             val heightColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.HEIGHT)
             val pathColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
-            val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
 
             while (cursor.moveToNext() && history.size < limit) {
                 val relativePath = cursor.getString(pathColumn).orEmpty()
@@ -69,20 +54,23 @@ class ExportHistoryRepository(
                 val id = cursor.getLong(idColumn)
                 val displayName = cursor.getString(nameColumn).orEmpty()
                 history += ExportHistoryItem(
-                    uri = ContentUris.withAppendedId(collection, id),
+                    uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id),
                     displayName = displayName,
                     targetFps = parseTargetFps(displayName),
                     width = cursor.getInt(widthColumn),
                     height = cursor.getInt(heightColumn),
                     sizeBytes = cursor.getLong(sizeColumn),
-                    durationMillis = if (isVideo) cursor.getLong(durationColumn) else 0L,
+                    durationMillis = cursor.getLong(durationColumn),
                     dateAddedMillis = cursor.getLong(dateColumn) * 1000L,
-                    mimeType = cursor.getString(mimeColumn).orEmpty()
+                    mode = parseMode(displayName)
                 )
             }
         }
 
-        return history
+        history
+            .filter { it.displayName.isNotBlank() }
+            .sortedByDescending { it.dateAddedMillis }
+            .take(limit)
     }
 
     suspend fun deleteHistoryItem(uri: Uri): Boolean = withContext(Dispatchers.IO) {
@@ -106,5 +94,12 @@ class ExportHistoryRepository(
             ?.groupValues
             ?.getOrNull(1)
             ?.toIntOrNull()
+    }
+
+    private fun parseMode(displayName: String): ProcessingConfig.Mode {
+        return when {
+            displayName.contains("_upscale_", ignoreCase = true) -> ProcessingConfig.Mode.UPSCALE
+            else -> ProcessingConfig.Mode.INTERPOLATE
+        }
     }
 }

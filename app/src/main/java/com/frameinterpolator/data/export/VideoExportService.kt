@@ -8,15 +8,16 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.core.app.NotificationCompat
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.frameinterpolator.MainActivity
 import com.frameinterpolator.R
+import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingState
+import com.frameinterpolator.data.model.VideoMetadata
 import com.frameinterpolator.util.Constants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,10 +28,6 @@ import kotlinx.coroutines.launch
 class VideoExportService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val pipeline by lazy { VideoExportPipeline(applicationContext) }
-    private var isProcessingQueue = false
-    private var finalNotificationText: String? = null
-    private var lastOutputUri: android.net.Uri? = null
-    private var lastMimeType: String = "video/mp4"
 
     override fun onCreate() {
         super.onCreate()
@@ -48,12 +45,16 @@ class VideoExportService : Service() {
                 stopSelf()
             }
 
-            ACTION_PROCESS_QUEUE -> {
-                if (isProcessingQueue) {
+            ACTION_START -> {
+                val metadata = intent.getParcelableExtra(EXTRA_METADATA) as? VideoMetadata
+                val config = intent.getParcelableExtra(EXTRA_CONFIG) as? ProcessingConfig
+                val preferences = ExportSessionStore.preferences()
+
+                if (metadata == null || config == null) {
+                    stopSelf()
                     return START_NOT_STICKY
                 }
-                isProcessingQueue = true
-                finalNotificationText = null
+
                 ExportSessionStore.clearCancelRequest()
 
                 val notification = buildNotification(getString(R.string.notification_preparing))
@@ -69,19 +70,32 @@ class VideoExportService : Service() {
 
                 serviceScope.launch {
                     try {
-                        processQueue()
-                    } finally {
-                        isProcessingQueue = false
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        if (ExportSessionStore.preferences().notifyOnCompletion) {
-                            finalNotificationText?.let { text ->
-                                getSystemService(NotificationManager::class.java)
-                                    .notify(Constants.NOTIFICATION_ID + 1, buildCompletionNotification(text))
+                        ExportSessionStore.updateProcessingState(ProcessingState.Preparing)
+                        val result = pipeline.export(metadata, config) { state ->
+                            if (state is ProcessingState.Running) {
+                                updateNotification(state.stageLabel, state.progress)
                             }
+                            ExportSessionStore.updateProcessingState(state)
                         }
-                        if (finalNotificationText == getString(R.string.notification_saved)) {
-                            vibrateOnce()
+                        ExportSessionStore.markCompleted(result.outputUri, result.displayName)
+                        updateNotification(getString(R.string.notification_saved), 1f)
+                        if (preferences.notifyOnCompletion) {
+                            showCompletionNotification(result.displayName, result.outputUri)
                         }
+                        // no-op
+                        if (preferences.autoShareOnComplete) {
+                            shareOutput(result.outputUri)
+                        }
+                    } catch (_: ExportCancelledException) {
+                        ExportSessionStore.markCancelled()
+                    } catch (error: ExportFailedException) {
+                        ExportSessionStore.markFailed(error.message ?: getString(R.string.error_export_failed))
+                        updateNotification(getString(R.string.notification_failed), null)
+                    } catch (error: Exception) {
+                        ExportSessionStore.markFailed(error.message ?: getString(R.string.error_export_failed))
+                        updateNotification(getString(R.string.notification_failed), null)
+                    } finally {
+                        stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf()
                     }
                 }
@@ -94,45 +108,6 @@ class VideoExportService : Service() {
     override fun onDestroy() {
         serviceScope.cancel()
         super.onDestroy()
-    }
-
-    private suspend fun processQueue() {
-        while (true) {
-            val job = ExportSessionStore.consumeNextJob() ?: break
-            ExportSessionStore.updateProcessingState(ProcessingState.Preparing)
-            updateNotification(getString(R.string.notification_preparing), 0f)
-
-            try {
-                val result = pipeline.export(job.metadata, job.config) { state ->
-                    if (state is ProcessingState.Running) {
-                        updateNotification(state.stageLabel, state.progress)
-                    }
-                    ExportSessionStore.updateProcessingState(state)
-                }
-                ExportSessionStore.markCompleted(result.outputUri, result.displayName)
-                lastOutputUri = result.outputUri
-                lastMimeType = job.config.outputFormat.mimeType
-                updateNotification(getString(R.string.notification_saved), 1f)
-                finalNotificationText = getString(R.string.notification_saved)
-            } catch (_: ExportCancelledException) {
-                ExportSessionStore.markCancelled()
-                finalNotificationText = getString(R.string.notification_cancelled)
-                break
-            } catch (error: ExportFailedException) {
-                ExportSessionStore.markFailed(
-                    message = error.message,
-                    ffmpegExitCode = error.ffmpegExitCode
-                )
-                updateNotification(getString(R.string.notification_failed), null)
-                finalNotificationText = getString(R.string.notification_failed)
-                continue
-            } catch (error: Exception) {
-                ExportSessionStore.markFailed(error.message ?: getString(R.string.error_export_failed))
-                updateNotification(getString(R.string.notification_failed), null)
-                finalNotificationText = getString(R.string.notification_failed)
-                continue
-            }
-        }
     }
 
     private fun updateNotification(title: String, progress: Float?) {
@@ -158,7 +133,7 @@ class VideoExportService : Service() {
 
         return NotificationCompat.Builder(this, Constants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.export_notification_title))
+            .setContentTitle(getString(R.string.app_name))
             .setContentText(title)
             .setOnlyAlertOnce(true)
             .setOngoing(progress != null)
@@ -172,7 +147,7 @@ class VideoExportService : Service() {
             .build()
     }
 
-    private fun buildCompletionNotification(message: String): Notification {
+    private fun showCompletionNotification(displayName: String, uri: Uri) {
         val contentIntent = PendingIntent.getActivity(
             this,
             2,
@@ -182,45 +157,42 @@ class VideoExportService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val openPendingIntent = lastOutputUri?.let { uri ->
-            PendingIntent.getActivity(
-                this,
-                3,
-                Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, lastMimeType)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                },
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        }
+        val openPendingIntent = PendingIntent.getActivity(
+            this,
+            3,
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "video/mp4")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
-        val sharePendingIntent = lastOutputUri?.let { uri ->
-            PendingIntent.getActivity(
-                this,
-                4,
-                Intent.createChooser(
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = lastMimeType
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    },
-                    getString(R.string.share)
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        }
-
-        return NotificationCompat.Builder(this, Constants.NOTIFICATION_CHANNEL_ID)
+        val notification = NotificationCompat.Builder(this, Constants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(message)
+            .setContentText(getString(R.string.notification_saved))
+            .setSubText(displayName)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
-            .apply {
-                openPendingIntent?.let { addAction(0, getString(R.string.open), it) }
-                sharePendingIntent?.let { addAction(0, getString(R.string.share), it) }
-            }
+            .addAction(0, getString(R.string.open), openPendingIntent)
             .build()
+
+        getSystemService(NotificationManager::class.java)
+            .notify(Constants.NOTIFICATION_ID + 1, notification)
+    }
+
+    private fun shareOutput(uri: Uri) {
+        val shareIntent = Intent.createChooser(
+            Intent(Intent.ACTION_SEND).apply {
+                type = "video/mp4"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            },
+            getString(R.string.share)
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(shareIntent)
     }
 
     private fun ensureNotificationChannel() {
@@ -235,24 +207,17 @@ class VideoExportService : Service() {
         }
     }
 
-    private fun vibrateOnce() {
-        if (!ExportSessionStore.preferences().vibrateOnCompletion) return
-        val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(VibrationEffect.createOneShot(180, VibrationEffect.DEFAULT_AMPLITUDE))
-        } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(180)
-        }
-    }
-
     companion object {
-        private const val ACTION_PROCESS_QUEUE = "com.frameinterpolator.action.PROCESS_QUEUE"
-        private const val ACTION_CANCEL = "com.frameinterpolator.action.CANCEL_EXPORT"
+        private const val ACTION_START = "com.frameforge.action.START_EXPORT"
+        private const val ACTION_CANCEL = "com.frameforge.action.CANCEL_EXPORT"
+        private const val EXTRA_METADATA = "extra_metadata"
+        private const val EXTRA_CONFIG = "extra_config"
 
-        fun createProcessQueueIntent(context: Context): Intent {
+        fun createStartIntent(context: Context, metadata: VideoMetadata, config: ProcessingConfig): Intent {
             return Intent(context, VideoExportService::class.java).apply {
-                action = ACTION_PROCESS_QUEUE
+                action = ACTION_START
+                putExtra(EXTRA_METADATA, metadata)
+                putExtra(EXTRA_CONFIG, config)
             }
         }
 

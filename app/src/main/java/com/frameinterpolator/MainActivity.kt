@@ -62,10 +62,6 @@ class MainActivity : ComponentActivity() {
                             onComplete = {
                                 viewModel.completeOnboarding()
                                 showOnboarding = false
-                            },
-                            onSkip = {
-                                viewModel.completeOnboarding()
-                                showOnboarding = false
                             }
                         )
                     } else {

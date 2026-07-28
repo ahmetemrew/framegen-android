@@ -14,14 +14,12 @@ import com.frameinterpolator.data.local.RIFEProcessor
 import com.frameinterpolator.data.model.ProcessingConfig
 import com.frameinterpolator.data.model.ProcessingState
 import com.frameinterpolator.data.model.VideoMetadata
-import com.frameinterpolator.util.Constants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 import kotlin.coroutines.resume
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -40,17 +38,19 @@ class VideoExportPipeline(
         config: ProcessingConfig,
         onProgress: (ProcessingState) -> Unit
     ): ExportResult = withContext(Dispatchers.IO) {
-        when (config.interpolationMode) {
-            ProcessingConfig.InterpolationMode.CLASSIC -> exportClassic(metadata, config, onProgress)
-            ProcessingConfig.InterpolationMode.AI,
-            ProcessingConfig.InterpolationMode.SLOW_MOTION -> exportAi(metadata, config, onProgress)
-            ProcessingConfig.InterpolationMode.COMPRESS -> exportClassic(metadata, config, onProgress)
-            ProcessingConfig.InterpolationMode.UPSCALE -> exportClassic(metadata, config, onProgress)
-            ProcessingConfig.InterpolationMode.EXTRACT_AUDIO -> exportAudio(metadata, config, onProgress)
+        when (config.mode) {
+            ProcessingConfig.Mode.INTERPOLATE -> {
+                if (config.interpolationEngine == ProcessingConfig.InterpolationEngine.AI && rifeProcessor.isModelAvailable()) {
+                    exportAiInterpolation(metadata, config, onProgress)
+                } else {
+                    exportFastInterpolation(metadata, config, onProgress)
+                }
+            }
+            ProcessingConfig.Mode.UPSCALE -> exportUpscale(metadata, config, onProgress)
         }
     }
 
-    private suspend fun exportClassic(
+    private suspend fun exportFastInterpolation(
         metadata: VideoMetadata,
         config: ProcessingConfig,
         onProgress: (ProcessingState) -> Unit
@@ -60,10 +60,10 @@ class VideoExportPipeline(
         val tempOutputFile = File(workDir, "output_${System.currentTimeMillis()}.mp4")
 
         return try {
-            onProgress(ProcessingState.Running(0.05f, "Seçilen video kopyalanıyor", null))
+            onProgress(ProcessingState.Running(0.05f, "Video hazırlanıyor", null))
             copyInputVideo(metadata, inputFile)
 
-            val command = ExportCommandBuilder.build(
+            val command = ExportCommandBuilder.buildInterpolationCommand(
                 ExportRequest(
                     inputPath = inputFile.absolutePath,
                     outputPath = tempOutputFile.absolutePath,
@@ -78,21 +78,20 @@ class VideoExportPipeline(
             val session = executeCommandWithStats(
                 command = command,
                 sourceDurationMillis = metadata.duration,
-                stageLabel = "Klasik enterpolasyon ve kodlama",
+                stageLabel = "Kare hızı arttırılıyor",
                 onProgress = onProgress
             )
-            validateSession(session, "Klasik export alınamadı.")
+            validateSession(session, "Export alınamadı.")
 
             onProgress(ProcessingState.Running(0.98f, "Galeriye kaydediliyor", null))
             val displayName = ExportCommandBuilder.createOutputDisplayName(
                 sourceName = metadata.name,
                 targetFps = config.targetFps,
                 outputSize = config.outputSize,
-                interpolationMode = config.interpolationMode,
-                outputFormat = config.outputFormat,
+                mode = config.mode,
                 timestampMillis = System.currentTimeMillis()
             )
-            val outputUri = publishToMediaStore(tempOutputFile, displayName, config.outputFormat.mimeType)
+            val outputUri = publishToMediaStore(tempOutputFile, displayName, "video/mp4")
             ExportResult(outputUri, displayName)
         } finally {
             inputFile.delete()
@@ -100,24 +99,13 @@ class VideoExportPipeline(
         }
     }
 
-    private suspend fun exportAi(
+    private suspend fun exportAiInterpolation(
         metadata: VideoMetadata,
         config: ProcessingConfig,
         onProgress: (ProcessingState) -> Unit
     ): ExportResult {
-        if (!rifeProcessor.isModelAvailable()) {
-            onProgress(
-                ProcessingState.Running(
-                    progress = 0.05f,
-                    stageLabel = "AI modeli bulunamadı, hızlı moda düşülüyor",
-                    etaMillis = null
-                )
-            )
-            return exportClassic(
-                metadata,
-                config.copy(interpolationMode = ProcessingConfig.InterpolationMode.CLASSIC),
-                onProgress
-            )
+        if (!rifeProcessor.isModelAvailable() || !rifeProcessor.ensureInitialized()) {
+            return exportFastInterpolation(metadata, config, onProgress)
         }
 
         val workDir = File(context.cacheDir, "ai_export_${System.currentTimeMillis()}").apply { mkdirs() }
@@ -127,47 +115,11 @@ class VideoExportPipeline(
         val outputFramesDir = File(workDir, "output_frames").apply { mkdirs() }
 
         return try {
-            onProgress(ProcessingState.Running(0.04f, "Seçilen video kopyalanıyor", null))
+            onProgress(ProcessingState.Running(0.04f, "Video hazırlanıyor", null))
             copyInputVideo(metadata, inputFile)
 
-            val trimStartMs = config.trimStartMs.coerceAtLeast(0)
-            val trimEndMs = if (config.trimEndMs > 0) {
-                config.trimEndMs.coerceAtMost(metadata.duration)
-            } else {
-                metadata.duration
-            }
-
-            val workingInputFile = if (trimStartMs > 0 || trimEndMs < metadata.duration) {
-                val trimmedFile = File(workDir, "trimmed_${metadata.name}")
-                onProgress(ProcessingState.Running(0.06f, "Video kırpılıyor", null))
-                trimVideo(inputFile, trimmedFile, trimStartMs, trimEndMs)
-                trimmedFile
-            } else {
-                inputFile
-            }
-
-            val workingMetadata = metadata.copy(
-                duration = trimEndMs - trimStartMs
-            )
-
             onProgress(ProcessingState.Running(0.08f, "AI modeli hazırlanıyor", null))
-            if (!rifeProcessor.ensureInitialized()) {
-                onProgress(
-                    ProcessingState.Running(
-                        progress = 0.08f,
-                        stageLabel = "AI modeli başlatılamadı, hızlı moda düşülüyor",
-                        etaMillis = null
-                    )
-                )
-                return exportClassic(
-                    metadata,
-                    config.copy(interpolationMode = ProcessingConfig.InterpolationMode.CLASSIC),
-                    onProgress
-                )
-            }
-
-            onProgress(ProcessingState.Running(0.12f, "Kaynak kareler çıkarılıyor", null))
-            extractSourceFrames(workingInputFile, workingMetadata, config, sourceFramesDir)
+            extractSourceFrames(inputFile, metadata, config, sourceFramesDir)
 
             val sourceFrames = sourceFramesDir.listFiles { file ->
                 file.isFile && file.extension.equals("jpg", ignoreCase = true)
@@ -179,25 +131,16 @@ class VideoExportPipeline(
 
             createAiFrames(
                 sourceFrames = sourceFrames,
-                metadata = workingMetadata,
+                metadata = metadata,
                 config = config,
                 outputFramesDir = outputFramesDir,
                 onProgress = onProgress
             )
 
-            onProgress(ProcessingState.Running(0.86f, "AI çıktı videosu kodlanıyor", null))
-
-            val finalFramesDir = if (config.reverse) {
-                val reversedDir = File(workDir, "reversed_frames").apply { mkdirs() }
-                reverseFrames(outputFramesDir, reversedDir)
-                reversedDir
-            } else {
-                outputFramesDir
-            }
-
+            onProgress(ProcessingState.Running(0.86f, "Çıktı videosu kodlanıyor", null))
             encodeAiVideo(
-                sourceVideo = workingInputFile,
-                outputFramesDir = finalFramesDir,
+                inputPath = inputFile.absolutePath,
+                outputFramesDir = outputFramesDir,
                 tempOutputFile = tempOutputFile,
                 config = config
             )
@@ -207,11 +150,10 @@ class VideoExportPipeline(
                 sourceName = metadata.name,
                 targetFps = config.targetFps,
                 outputSize = config.outputSize,
-                interpolationMode = config.interpolationMode,
-                outputFormat = config.outputFormat,
+                mode = config.mode,
                 timestampMillis = System.currentTimeMillis()
             )
-            val outputUri = publishToMediaStore(tempOutputFile, displayName, config.outputFormat.mimeType)
+            val outputUri = publishToMediaStore(tempOutputFile, displayName, "video/mp4")
             ExportResult(outputUri, displayName)
         } finally {
             rifeProcessor.destroy()
@@ -219,18 +161,53 @@ class VideoExportPipeline(
         }
     }
 
-    private fun trimVideo(input: File, output: File, startMs: Long, endMs: Long) {
-        val command = listOf(
-            "-y",
-            "-ss", (startMs / 1000.0).toString(),
-            "-to", (endMs / 1000.0).toString(),
-            "-i", quote(input.absolutePath),
-            "-c", "copy",
-            quote(output.absolutePath)
-        ).joinToString(" ")
+    private suspend fun exportUpscale(
+        metadata: VideoMetadata,
+        config: ProcessingConfig,
+        onProgress: (ProcessingState) -> Unit
+    ): ExportResult {
+        val workDir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val inputFile = File(workDir, "source_${System.currentTimeMillis()}_${metadata.name}")
+        val tempOutputFile = File(workDir, "output_${System.currentTimeMillis()}.mp4")
 
-        val session = FFmpegKit.execute(command)
-        validateSession(session, "Video kırpılamadı.")
+        return try {
+            onProgress(ProcessingState.Running(0.05f, "Video hazırlanıyor", null))
+            copyInputVideo(metadata, inputFile)
+
+            val command = ExportCommandBuilder.buildUpscaleCommand(
+                ExportRequest(
+                    inputPath = inputFile.absolutePath,
+                    outputPath = tempOutputFile.absolutePath,
+                    sourceDisplayName = metadata.name,
+                    sourceDurationMillis = metadata.duration,
+                    sourceWidth = metadata.width,
+                    sourceHeight = metadata.height,
+                    config = config
+                )
+            )
+
+            val session = executeCommandWithStats(
+                command = command,
+                sourceDurationMillis = metadata.duration,
+                stageLabel = "Upscale ediliyor",
+                onProgress = onProgress
+            )
+            validateSession(session, "Upscale alınamadı.")
+
+            onProgress(ProcessingState.Running(0.98f, "Galeriye kaydediliyor", null))
+            val displayName = ExportCommandBuilder.createOutputDisplayName(
+                sourceName = metadata.name,
+                targetFps = metadata.fps.toInt(),
+                outputSize = config.outputSize,
+                mode = config.mode,
+                timestampMillis = System.currentTimeMillis()
+            )
+            val outputUri = publishToMediaStore(tempOutputFile, displayName, "video/mp4")
+            ExportResult(outputUri, displayName)
+        } finally {
+            inputFile.delete()
+            tempOutputFile.delete()
+        }
     }
 
     private fun copyInputVideo(metadata: VideoMetadata, inputFile: File) {
@@ -281,10 +258,7 @@ class VideoExportPipeline(
         var nextBitmap: Bitmap? = null
 
         fun loadPair(index: Int) {
-            if (index == loadedPairIndex) {
-                return
-            }
-
+            if (index == loadedPairIndex) return
             if (index == loadedPairIndex + 1 && nextBitmap != null) {
                 currentBitmap?.recycle()
                 currentBitmap = nextBitmap
@@ -295,7 +269,6 @@ class VideoExportPipeline(
                 currentBitmap = BitmapFactory.decodeFile(sourceFrames[index].absolutePath, bitmapOptions)
                 nextBitmap = BitmapFactory.decodeFile(sourceFrames[index + 1].absolutePath, bitmapOptions)
             }
-
             loadedPairIndex = index
         }
 
@@ -310,11 +283,9 @@ class VideoExportPipeline(
                     outputIndex == outputFrameCount - 1 -> {
                         sourceFrames.last().copyTo(outputFile, overwrite = true)
                     }
-
-                    exactSourceIndex in sourceFrames.indices && abs(sourcePosition - exactSourceIndex) < 0.0001 -> {
+                    exactSourceIndex in sourceFrames.indices && kotlin.math.abs(sourcePosition - exactSourceIndex) < 0.0001 -> {
                         sourceFrames[exactSourceIndex].copyTo(outputFile, overwrite = true)
                     }
-
                     else -> {
                         val sourceIndex = floor(sourcePosition).toInt().coerceIn(0, sourceFrames.lastIndex - 1)
                         loadPair(sourceIndex)
@@ -334,9 +305,7 @@ class VideoExportPipeline(
                 val remaining = if (outputIndex > 0) {
                     val avgPerFrame = elapsed / (outputIndex + 1)
                     avgPerFrame * (outputFrameCount - outputIndex - 1)
-                } else {
-                    null
-                }
+                } else null
                 val progress = 0.18f + ((outputIndex + 1) / outputFrameCount.toFloat()) * 0.64f
                 onProgress(
                     ProcessingState.Running(
@@ -353,26 +322,15 @@ class VideoExportPipeline(
     }
 
     private fun encodeAiVideo(
-        sourceVideo: File,
+        inputPath: String,
         outputFramesDir: File,
         tempOutputFile: File,
         config: ProcessingConfig
     ) {
-        val inputPattern = File(outputFramesDir, "frame_%08d.jpg").absolutePath
-        val effectiveFps = config.targetFps * config.speed.coerceAtLeast(0.25f)
-
-        if (config.outputFormat == ProcessingConfig.OutputFormat.GIF) {
-            encodeAiGif(
-                inputPattern = inputPattern,
-                effectiveFps = effectiveFps,
-                tempOutputFile = tempOutputFile
-            )
-            return
-        }
-
-        val command = ExportCommandBuilder.buildAiEncodeCommand(
-            ExportRequest(
-                inputPath = sourceVideo.absolutePath,
+        val framePattern = File(outputFramesDir, "frame_%08d.jpg").absolutePath
+        val command = ExportCommandBuilder.buildAiInterpolationCommand(
+            request = ExportRequest(
+                inputPath = inputPath,
                 outputPath = tempOutputFile.absolutePath,
                 sourceDisplayName = "",
                 sourceDurationMillis = 0L,
@@ -380,102 +338,12 @@ class VideoExportPipeline(
                 sourceHeight = config.outputSize.height,
                 config = config
             ),
-            framePattern = inputPattern,
-            effectiveFps = effectiveFps
+            framePattern = framePattern,
+            targetFps = config.targetFps
         )
 
         val session = FFmpegKit.execute(command)
         validateSession(session, "AI çıktı videosu kodlanamadı.")
-    }
-
-    private suspend fun exportAudio(
-        metadata: VideoMetadata,
-        config: ProcessingConfig,
-        onProgress: (ProcessingState) -> Unit
-    ): ExportResult {
-        val workDir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val inputFile = File(workDir, "source_${System.currentTimeMillis()}_${metadata.name}")
-        val tempOutputFile = File(workDir, "output_${System.currentTimeMillis()}.${config.audioOutputFormat.extension}")
-
-        return try {
-            onProgress(ProcessingState.Running(0.05f, "Seçilen video kopyalanıyor", null))
-            copyInputVideo(metadata, inputFile)
-
-            val command = ExportCommandBuilder.build(
-                ExportRequest(
-                    inputPath = inputFile.absolutePath,
-                    outputPath = tempOutputFile.absolutePath,
-                    sourceDisplayName = metadata.name,
-                    sourceDurationMillis = metadata.duration,
-                    sourceWidth = metadata.width,
-                    sourceHeight = metadata.height,
-                    config = config
-                )
-            )
-
-            val session = executeCommandWithStats(
-                command = command,
-                sourceDurationMillis = metadata.duration,
-                stageLabel = "Ses çıkarılıyor",
-                onProgress = onProgress
-            )
-            validateSession(session, "Ses dosyası oluşturulamadı.")
-
-            onProgress(ProcessingState.Running(0.98f, "Galeriye kaydediliyor", null))
-            val displayName = ExportCommandBuilder.createOutputDisplayName(
-                sourceName = metadata.name,
-                targetFps = config.targetFps,
-                outputSize = config.outputSize,
-                interpolationMode = config.interpolationMode,
-                outputFormat = ProcessingConfig.OutputFormat.MP4,
-                timestampMillis = System.currentTimeMillis(),
-                audioOutputFormat = config.audioOutputFormat
-            )
-            val outputUri = publishToMediaStore(tempOutputFile, displayName, config.audioOutputFormat.mimeType)
-            ExportResult(outputUri, displayName)
-        } finally {
-            inputFile.delete()
-            tempOutputFile.delete()
-        }
-    }
-
-    private fun encodeAiGif(
-        inputPattern: String,
-        effectiveFps: Float,
-        tempOutputFile: File
-    ) {
-        val command = listOf(
-            "-y",
-            "-framerate", effectiveFps.toString(),
-            "-i", quote(inputPattern),
-            "-vf", quote(
-                "split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer"
-            ),
-            "-loop", "0",
-            quote(tempOutputFile.absolutePath)
-        ).joinToString(" ")
-
-        val session = FFmpegKit.execute(command)
-        validateSession(session, "AI GIF oluşturulamadı.")
-    }
-
-    private fun reverseFrames(sourceDir: File, targetDir: File) {
-        val frames = sourceDir.listFiles { file ->
-            file.isFile && file.extension.equals("jpg", ignoreCase = true)
-        }?.sortedBy { it.name } ?: return
-
-        frames.asReversed().forEachIndexed { index, file ->
-            val targetName = "frame_${(index + 1).toString().padStart(8, '0')}.jpg"
-            file.copyTo(File(targetDir, targetName), overwrite = true)
-        }
-    }
-
-    private fun saveBitmap(bitmap: Bitmap, outputFile: File, quality: Int) {
-        outputFile.outputStream().use { stream ->
-            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)) {
-                throw ExportFailedException("AI kare diske yazılamadı.", null)
-            }
-        }
     }
 
     private suspend fun executeCommandWithStats(
@@ -501,9 +369,7 @@ class VideoExportPipeline(
                 }
                 val eta = if (statistics.speed > 0.0 && sourceDurationMillis > 0L) {
                     (((sourceDurationMillis - processedTime).coerceAtLeast(0L)) / statistics.speed).toLong()
-                } else {
-                    null
-                }
+                } else null
                 onProgress(
                     ProcessingState.Running(
                         progress = progress,
@@ -513,10 +379,7 @@ class VideoExportPipeline(
                 )
             }
         )
-
-        continuation.invokeOnCancellation {
-            session.cancel()
-        }
+        continuation.invokeOnCancellation { session.cancel() }
     }
 
     private fun validateSession(session: FFmpegSession, fallbackMessage: String) {
@@ -542,13 +405,7 @@ class VideoExportPipeline(
             }
         }
 
-        val collection = when {
-            mimeType.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-            mimeType.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-            else -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        }
-
-        val uri = context.contentResolver.insert(collection, values)
+        val uri = context.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
             ?: throw IllegalStateException("Galeri kaydı oluşturulamadı.")
 
         try {
@@ -562,7 +419,6 @@ class VideoExportPipeline(
                 }
                 context.contentResolver.update(uri, finalizeValues, null, null)
             }
-
             return uri
         } catch (error: Exception) {
             context.contentResolver.delete(uri, null, null)
@@ -590,6 +446,14 @@ class VideoExportPipeline(
         return String.format(Locale.US, "%.4f", value)
             .trimEnd('0')
             .trimEnd('.')
+    }
+
+    private fun saveBitmap(bitmap: Bitmap, outputFile: File, quality: Int) {
+        outputFile.outputStream().use { stream ->
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)) {
+                throw ExportFailedException("AI kare diske yazılamadı.", null)
+            }
+        }
     }
 
     private fun quote(value: String): String = "'${value.replace("'", "\\'")}'"

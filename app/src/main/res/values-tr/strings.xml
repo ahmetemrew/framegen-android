@@ -1,10 +1,12 @@
 <resources>
-    <string name="app_name">frameGEN</string>
-    <string name="export_notification_title">Video dışa aktarma sürüyor</string>
-    <string name="notification_preparing">Export hazırlanıyor</string>
+    <string name="app_name">FrameForge</string>
+    <string name="export_notification_title">Video iyileştirme sürüyor</string>
+    <string name="notification_preparing">Hazırlanıyor</string>
     <string name="notification_saved">Galeriye kaydedildi</string>
-    <string name="notification_failed">Export başarısız oldu</string>
-    <string name="notification_cancelled">Export iptal edildi</string>
-    <string name="error_export_failed">Export işlemi tamamlanamadı.</string>
+    <string name="notification_failed">İyileştirme başarısız oldu</string>
+    <string name="notification_cancelled">İyileştirme iptal edildi</string>
+    <string name="error_export_failed">İyileştirme tamamlanamadı.</string>
     <string name="cancel">İptal</string>
+    <string name="open">Aç</string>
+    <string name="share">Paylaş</string>
 </resources>

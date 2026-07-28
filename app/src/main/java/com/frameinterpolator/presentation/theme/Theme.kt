@@ -6,19 +6,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.frameinterpolator.data.model.ThemeMode
 
-/**
- * Main theme composable for the frameGEN app.
- * Supports Material You dynamic colors on Android 12+,
- * light/dark/OLED modes and multiple color palettes.
- */
 @Composable
 fun FrameInterpolatorTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    colorScheme: AppColorScheme = AppColorScheme.TEAL,
+    themeMode: ThemeMode = ThemeMode.DARK,
+    colorScheme: AppColorScheme = AppColorScheme.PREMIUM,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -34,8 +28,8 @@ fun FrameInterpolatorTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         themeMode == ThemeMode.OLED -> appDarkColorScheme(colorScheme).copy(
-            background = Color.Black,
-            surface = Color(0xFF0A0F12)
+            background = androidx.compose.ui.graphics.Color.Black,
+            surface = androidx.compose.ui.graphics.Color(0xFF0A0A0A)
         )
         darkTheme -> appDarkColorScheme(colorScheme)
         else -> appLightColorScheme(colorScheme)
